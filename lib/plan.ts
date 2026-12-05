@@ -1,9 +1,9 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { FREE_DAILY_LIMIT } from "@/lib/limits";
+import { createClient } from "@/lib/supabase/server";
 
-export async function getPlan(userId: string): Promise<"free" | "pro"> {
-  const { data } = await createAdminClient().from("profiles").select("plan").eq("id", userId).maybeSingle();
+export async function getPlan(): Promise<"free" | "pro"> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("plan").maybeSingle();
   return data?.plan === "pro" ? "pro" : "free";
 }
 
@@ -15,13 +15,13 @@ export function startOfTodayIST(now = new Date()): string {
   return new Date(ist.getTime() - offsetMs).toISOString();
 }
 
-export async function countTodayUsage(userId: string): Promise<number> {
-  const { count } = await createAdminClient()
+export async function countTodayUsage(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
     .from("usage")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
     .gte("created_at", startOfTodayIST());
   return count ?? 0;
 }
 
-export { FREE_DAILY_LIMIT };
+export { FREE_DAILY_LIMIT } from "@/lib/limits";

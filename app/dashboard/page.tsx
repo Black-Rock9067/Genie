@@ -13,11 +13,11 @@ export const dynamic = "force-dynamic";
 type Row = { created_at: string; videos: { video_id: string; title: string; duration_seconds: number } | null };
 
 export default async function Dashboard() {
-  const user = await requireUser();
+  await requireUser();
   const supabase = await createClient();
   const [plan, used, { data }] = await Promise.all([
-    getPlan(user.id),
-    countTodayUsage(user.id),
+    getPlan(),
+    countTodayUsage(),
     supabase.from("usage").select("created_at, videos(video_id,title,duration_seconds)").order("created_at", { ascending: false }).limit(50),
   ]);
   const rows = ((data ?? []) as unknown as Row[]).filter((r) => r.videos);

@@ -13,11 +13,11 @@ export const dynamic = "force-dynamic";
 export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[A-Za-z0-9_-]{11}$/.test(id)) notFound();
-  const user = await requireUser();
+  await requireUser();
   const supabase = await createClient(); // RLS: only visible if this user processed the video
 
   const [plan, { data: video }, { data: outputs }, { data: chats }] = await Promise.all([
-    getPlan(user.id),
+    getPlan(),
     supabase.from("videos").select("video_id,title,duration_seconds").eq("video_id", id).maybeSingle(),
     supabase.from("outputs").select("type,content").eq("video_id", id),
     supabase.from("chats").select("role,content").eq("video_id", id).order("created_at", { ascending: true }).limit(100),

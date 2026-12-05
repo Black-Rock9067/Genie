@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PricingPage() {
   const user = await getOptionalUser();
-  const plan = user ? await getPlan(user.id) : "free";
+  const plan = user ? await getPlan() : "free";
   return (
     <>
       <SiteHeader signedIn={!!user} />
