@@ -4,7 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "dev:api": "python -m uvicorn api.index:app --reload --port 8000",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint"

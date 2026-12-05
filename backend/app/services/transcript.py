@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from .errors import ApiError
+from app.core.errors import ApiError
 
 _NO_CAPTIONS = "This video has no captions, so we can't process it yet."
 

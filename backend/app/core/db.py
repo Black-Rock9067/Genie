@@ -6,8 +6,7 @@ from typing import Any
 from postgrest.exceptions import APIError as PostgrestError
 from supabase import Client, create_client
 
-FREE_DAILY_LIMIT = 3
-MAX_VIDEO_SECONDS = 60 * 60  # 60 minutes
+from app.core.errors import ApiError
 
 _IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -53,3 +52,10 @@ def count_today_usage(user_id: str) -> int:
         .execute()
     )
     return res.count or 0
+
+
+def require_processed(user_id: str, video_id: str) -> None:
+    """The user must have processed this video (counts against their plan) to read/generate anything for it."""
+    used = maybe_one(admin().table("usage").select("id").eq("user_id", user_id).eq("video_id", video_id))
+    if not used:
+        raise ApiError("NOT_FOUND", "Process this video first from your dashboard.", 404)

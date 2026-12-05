@@ -5,7 +5,7 @@ from typing import Literal
 
 from groq import Groq
 
-from .errors import ApiError
+from app.core.errors import ApiError
 
 log = logging.getLogger(__name__)
 
