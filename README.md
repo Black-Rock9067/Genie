@@ -3,14 +3,20 @@
 Paste a YouTube link → summary, notes, LinkedIn/blog post, and a chat with the video.
 Free: 3 new videos/day (videos ≤ 60 min). Pro: ₹299/month via Razorpay.
 
-Stack: Next.js 15 (App Router) · TypeScript · Tailwind · Supabase (auth + Postgres + RLS) · Groq `llama-3.3-70b-versatile` · Supadata transcripts · Razorpay Subscriptions · Vercel.
+Stack: Next.js 15 (App Router, UI) · TypeScript · Tailwind · **Python FastAPI API (`api/`)** · Supabase (auth + Postgres + RLS) · Groq `llama-3.3-70b-versatile` · Supadata transcripts · Razorpay Subscriptions · Vercel.
 
 ## Local setup
 ```bash
 cp .env.example .env.local   # fill in values (see below)
 npm install
-npm run dev
+python -m venv .venv && .venv/Scripts/activate   # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+npm run dev:api   # terminal 1: FastAPI on http://127.0.0.1:8000 (reads .env.local)
+npm run dev       # terminal 2: Next.js on http://localhost:3000, proxies /api/* to FastAPI
 ```
+
+The browser sends the Supabase access token as `Authorization: Bearer …` (`lib/api-client.ts`); the API verifies it with Supabase.
+On Vercel, `api/index.py` is deployed as a Python function and `vercel.json` routes `/api/*` to it.
 
 ## Launch checklist (step 2 + 7 + 8)
 1. **Supabase**: create a project → SQL editor → run `supabase/migrations/0001_init.sql`.
@@ -26,6 +32,6 @@ npm run dev
 6. Test on a phone: sign in → process a video → hit the 3/day limit → pay (test card) → plan becomes Pro.
 
 ## Security notes
-- `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `RAZORPAY_KEY_SECRET`, webhook secret are server-only (`server-only` import guard on the admin client).
+- `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `RAZORPAY_KEY_SECRET`, webhook secret are server-only (used only by the Python API in `api/` and the `server-only` admin client).
 - All writes to `videos`, `outputs`, `usage`, `chats` and `profiles.plan` happen server-side; RLS lets users only read their own rows.
-- Limits (3/day free, 60 min max) are enforced in `/api/process`, not in the UI.
+- Limits (3/day free, 60 min max) are enforced in the Python `/api/process` endpoint (`api/index.py`), not in the UI.

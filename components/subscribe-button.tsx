@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "@/lib/api-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function SubscribeButton({ isPro }: { isPro: boolean }) {
     setError(null);
     setState("loading");
     try {
-      const res = await fetch("/api/razorpay/subscribe", { method: "POST" });
+      const res = await apiFetch("/api/razorpay/subscribe", { method: "POST" });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error?.message ?? "Couldn't start checkout.");
       if (!(await loadCheckout()) || !window.Razorpay) throw new Error("Couldn't load the payment window. Check your connection.");
