@@ -1,40 +1,52 @@
 import logging
 import os
-from functools import lru_cache
 from typing import Literal
 
-from groq import Groq
+import httpx
 
 from app.core.errors import ApiError
 
 log = logging.getLogger(__name__)
 
-MODEL = "llama-3.3-70b-versatile"
-# Transcripts up to this many characters go to the model in one prompt (~12k tokens).
-SINGLE_PASS_CHARS = 48_000
-CHUNK_CHARS = 24_000
+MODEL = "gemini-3.8-flash"  # override with the GEMINI_MODEL env var
+FALLBACK_MODEL = "gemini-3.5-flash"  # used when the main model is overloaded
+# Gemini's OpenAI-compatible endpoint.
+URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+# Transcripts up to this many characters go to the model in one prompt (an hour of speech is ~60k).
+SINGLE_PASS_CHARS = 200_000
+CHUNK_CHARS = 100_000
 
 OutputType = Literal["summary", "notes", "post"]
 
 
-@lru_cache(maxsize=1)
-def _groq() -> Groq:
-    return Groq(api_key=os.environ["GROQ_API_KEY"], timeout=45.0)
-
-
 def complete(messages: list[dict], max_tokens: int = 1500) -> str:
-    if not os.environ.get("GROQ_API_KEY"):
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
         raise ApiError("UPSTREAM", "The AI service is not configured.", 503)
     try:
-        r = _groq().chat.completions.create(
-            model=MODEL, messages=messages, temperature=0.3, max_tokens=max_tokens
-        )
-        text = (r.choices[0].message.content or "").strip() if r.choices else ""
+        for model in (os.environ.get("GEMINI_MODEL") or MODEL, FALLBACK_MODEL):
+            r = httpx.post(
+                URL,
+                headers={"Authorization": f"Bearer {key}"},
+                json={
+                    "model": model,
+                    "messages": messages,
+                    # Thinking tokens count against the limit, so leave headroom above the answer length.
+                    "reasoning_effort": "low",
+                    "max_tokens": max_tokens + 2000,
+                },
+                timeout=90,
+            )
+            if r.status_code not in (429, 503):
+                break
+        r.raise_for_status()
+        choices = r.json().get("choices") or []
+        text = (choices[0]["message"].get("content") or "").strip() if choices else ""
         if not text:
             raise RuntimeError("empty completion")
         return text
     except Exception:
-        log.exception("Groq error")
+        log.exception("Gemini error")
         raise ApiError("UPSTREAM", "The AI service is busy or unavailable. Please try again in a moment.", 502)
 
 

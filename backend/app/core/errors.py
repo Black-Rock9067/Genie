@@ -7,6 +7,8 @@ ErrorCode = Literal[
     "NO_CAPTIONS",
     "TOO_LONG",
     "LIMIT_REACHED",
+    "INSUFFICIENT_CREDITS",
+    "UPGRADE_REQUIRED",
     "NOT_FOUND",
     "UPSTREAM",
     "SERVER",

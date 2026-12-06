@@ -1,9 +1,11 @@
 """POST /api/process and POST /api/generate."""
 
+import math
+
 from fastapi import APIRouter
 
-from app.core.config import FREE_DAILY_LIMIT, MAX_VIDEO_SECONDS
-from app.core.db import admin, count_today_usage, get_plan, maybe_one, require_processed
+from app.core.config import FREE_MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS, SECONDS_PER_CREDIT
+from app.core.db import admin, get_profile, maybe_one, require_processed
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
 from app.schemas import GenerateBody, ProcessBody
@@ -37,42 +39,49 @@ def process(body: ProcessBody, user: CurrentUser):
     if video and existing:
         return {"video": video}
 
-    # 3. Enforce the free-plan daily limit on the server.
-    if get_plan(user.id) == "free" and count_today_usage(user.id) >= FREE_DAILY_LIMIT:
-        raise ApiError(
-            "LIMIT_REACHED",
-            f"You've used your {FREE_DAILY_LIMIT} free videos for today. Upgrade to Pro for unlimited videos.",
-            429,
-        )
+    # 3. No credits: stop before any paid call.
+    plan, credits = get_profile(user.id)
+    if credits < 1:
+        raise ApiError("INSUFFICIENT_CREDITS", _out_of_credits(plan), 402)
 
-    # 4. Fetch + cache the transcript only if we don't have it.
+    # 4. Fetch + cache the transcript only if we don't have it. A failure here charges nothing.
     if not video:
         t = fetch_transcript(video_id)
-        db.table("videos").upsert(
-            {
-                "video_id": video_id,
-                "title": t.title,
-                "duration_seconds": t.duration_seconds,
-                "transcript": t.transcript,
-                "language": t.language,
-            },
-            on_conflict="video_id",
-            ignore_duplicates=True,
-        ).execute()
         video = {
             "video_id": video_id,
             "title": t.title,
             "duration_seconds": t.duration_seconds,
             "language": t.language,
         }
-        if t.duration_seconds > MAX_VIDEO_SECONDS:
-            raise ApiError("TOO_LONG", TOO_LONG, 422)
+        db.table("videos").upsert(
+            {**video, "transcript": t.transcript}, on_conflict="video_id", ignore_duplicates=True
+        ).execute()
 
-    # 5. Record usage (unique per user+video, so retries never double count).
-    db.table("usage").upsert(
-        {"user_id": user.id, "video_id": video_id}, on_conflict="user_id,video_id", ignore_duplicates=True
-    ).execute()
+    # 5. Length limits for this plan.
+    seconds = video["duration_seconds"]
+    if seconds > MAX_VIDEO_SECONDS:
+        raise ApiError("TOO_LONG", TOO_LONG, 422)
+    if plan == "free" and seconds > FREE_MAX_VIDEO_SECONDS:
+        raise ApiError(
+            "UPGRADE_REQUIRED",
+            f"Free videos can be up to {FREE_MAX_VIDEO_SECONDS // 60} minutes. Upgrade to Pro for longer ones.",
+            402,
+        )
+
+    # 6. Charge and record usage in one database transaction (never twice for the same video).
+    cost = max(1, math.ceil(seconds / SECONDS_PER_CREDIT))
+    spent = db.rpc("spend_credits", {"p_user_id": user.id, "p_video_id": video_id, "p_cost": cost}).execute().data
+    if not spent:
+        raise ApiError(
+            "INSUFFICIENT_CREDITS", f"This video needs {cost} credits and you have {credits}.", 402
+        )
     return {"video": video}
+
+
+def _out_of_credits(plan: str) -> str:
+    if plan == "pro":
+        return "You've used all your credits for this month. They renew on your next billing date."
+    return "You've used your free videos. Upgrade to Pro to keep going."
 
 
 @router.post("/generate")

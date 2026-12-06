@@ -36,22 +36,12 @@ def start_of_today_ist(now: datetime | None = None) -> str:
     return midnight.astimezone(timezone.utc).isoformat()
 
 
-def get_plan(user_id: str) -> str:
-    row = maybe_one(admin().table("profiles").select("plan").eq("id", user_id))
-    return "pro" if row and row.get("plan") == "pro" else "free"
-
-
-def count_today_usage(user_id: str) -> int:
-    res = (
-        admin()
-        .table("usage")
-        .select("id", count="exact")
-        .eq("user_id", user_id)
-        .gte("created_at", start_of_today_ist())
-        .limit(1)
-        .execute()
-    )
-    return res.count or 0
+def get_profile(user_id: str) -> tuple[str, int]:
+    """(plan, remaining credits)."""
+    row = maybe_one(admin().table("profiles").select("plan,credits").eq("id", user_id))
+    if not row:
+        return "free", 0
+    return ("pro" if row.get("plan") == "pro" else "free"), row.get("credits") or 0
 
 
 def require_processed(user_id: str, video_id: str) -> None:

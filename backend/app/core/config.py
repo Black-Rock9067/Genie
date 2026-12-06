@@ -10,8 +10,12 @@ try:  # local dev: read backend/.env. In production the platform provides real e
 except ImportError:
     pass
 
-FREE_DAILY_LIMIT = 3
-MAX_VIDEO_SECONDS = 60 * 60  # 60 minutes
+# Pricing rules. The 2 free credits are the column default in supabase/migrations/0002_credits.sql;
+# frontend/lib/limits.ts mirrors these numbers for display.
+PRO_MONTHLY_CREDITS = 40
+SECONDS_PER_CREDIT = 15 * 60
+FREE_MAX_VIDEO_SECONDS = 15 * 60
+MAX_VIDEO_SECONDS = 60 * 60
 DAILY_CHAT_CAP = 200  # abuse guard, not a plan feature
 HISTORY_TURNS = 10
 VIDEO_ID_PATTERN = r"^[A-Za-z0-9_-]{11}$"
