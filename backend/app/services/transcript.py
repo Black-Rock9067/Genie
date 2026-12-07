@@ -1,3 +1,4 @@
+import logging
 import math
 import os
 import re
@@ -7,7 +8,10 @@ import httpx
 
 from app.core.errors import ApiError
 
+log = logging.getLogger(__name__)
+
 _NO_CAPTIONS = "This video has no captions, so we can't process it yet."
+_SERVICE_DOWN = "Transcripts are temporarily unavailable on our side. Please try again later."
 
 
 @dataclass
@@ -36,7 +40,8 @@ def fetch_transcript(video_id: str) -> FetchedTranscript:
     """Fetches the transcript via Supadata (paid API). Only native captions: no AI-generated transcripts."""
     key = os.environ.get("TRANSCRIPT_API_KEY")
     if not key:
-        raise ApiError("UPSTREAM", "Transcript service is not configured.", 503)
+        log.error("TRANSCRIPT_API_KEY is not set; transcripts cannot be fetched.")
+        raise ApiError("UPSTREAM", _SERVICE_DOWN, 503)
 
     try:
         res = httpx.get(
@@ -48,6 +53,14 @@ def fetch_transcript(video_id: str) -> FetchedTranscript:
     except httpx.HTTPError:
         raise ApiError("UPSTREAM", "The transcript service is not responding. Please try again in a minute.", 502)
 
+    if res.status_code in (401, 403):
+        # Our key is wrong, revoked or out of quota: a config problem, not a user-retryable one.
+        log.error(
+            "Supadata rejected TRANSCRIPT_API_KEY (HTTP %s): %s. Check the key in the backend env.",
+            res.status_code,
+            res.text[:200],
+        )
+        raise ApiError("UPSTREAM", _SERVICE_DOWN, 503)
     if res.status_code == 404:
         raise ApiError("NOT_FOUND", "We couldn't find that video. Is it public?", 404)
     if res.status_code in (202, 206):
@@ -62,6 +75,7 @@ def fetch_transcript(video_id: str) -> FetchedTranscript:
             err = ""
         if re.search(r"transcript-unavailable", err, re.I):
             raise ApiError("NO_CAPTIONS", _NO_CAPTIONS, 422)
+        log.warning("Supadata transcript error for %s (HTTP %s): %s", video_id, res.status_code, res.text[:200])
         raise ApiError("UPSTREAM", "Couldn't fetch the transcript. Please try again.", 502)
 
     data = res.json()
