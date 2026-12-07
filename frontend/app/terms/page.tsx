@@ -10,14 +10,14 @@ export default function Page() {
       <SiteHeader signedIn={false} />
       <main className="mx-auto max-w-3xl space-y-4 px-4 pt-6 text-[15px] leading-relaxed [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
         <h1 className="text-3xl font-bold">Terms of Service</h1>
-        <p className="text-sm text-muted-foreground">Last updated: November 2026</p>
+        <p className="text-sm text-muted-foreground">Last updated: December 2026</p>
         <p>By using {SITE_NAME} you agree to these terms.</p>
         <h2>The service</h2>
         <p>{SITE_NAME} generates summaries, notes, social posts and chat answers from YouTube video transcripts using AI. Output may be inaccurate or incomplete; review it before relying on or publishing it.</p>
         <h2>Accounts and plans</h2>
         <ul>
-          <li>Free plan: up to 3 new videos per day, videos up to 60 minutes long.</li>
-          <li>Pro plan: ₹299 per month, billed monthly through Razorpay, renews until cancelled. Unlimited videos (fair use applies).</li>
+          <li>Free: 2 videos, once per user, each up to 15 minutes long.</li>
+          <li>Pro plan: ₹299 per month, billed monthly through Razorpay, renews until cancelled. Includes 40 credits per billing month (1 credit covers up to 15 minutes of video; videos up to 60 minutes). Unused credits do not carry over.</li>
           <li>You may cancel any time; access continues to the end of the paid period.</li>
         </ul>
         <h2>Acceptable use</h2>

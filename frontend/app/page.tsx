@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  ["1", "Paste a link", "Any public YouTube video with captions, up to 60 minutes."],
+  ["1", "Paste a link", "Any public YouTube video with captions."],
   ["2", "We read the transcript", "Fast, and cached, so repeat videos are instant."],
   ["3", "Get your content", "Summary, notes and a post — then chat with the video."],
 ];
@@ -24,8 +24,8 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  ["Which videos work?", "Public YouTube videos that have captions (including auto-generated ones), up to 60 minutes long."],
-  ["What counts toward the free limit?", "Each new video you process. Re-opening a video you already processed is free."],
+  ["Which videos work?", "Public YouTube videos that have captions (including auto-generated ones). Up to 15 minutes on Free and 60 minutes on Pro."],
+  ["What do I get for free?", "2 videos, once, when you sign up. Re-opening a video you already processed never costs anything."],
   ["Can I cancel Pro?", "Yes, any time. See the refund policy for details."],
   ["Is the AI always right?", "No. Outputs are generated from the transcript and can contain mistakes — review before publishing."],
 ];
@@ -45,7 +45,7 @@ export default async function Home() {
         <section className="bg-gradient-to-b from-accent/60 to-background">
           <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
             <div className="space-y-5">
-              <p className="inline-block rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary">Free: 3 videos a day</p>
+              <p className="inline-block rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary">2 videos free</p>
               <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
                 Turn any YouTube video into notes, a post, and a chat.
               </h1>

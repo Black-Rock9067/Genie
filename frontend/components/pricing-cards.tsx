@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PRO_PRICE_INR } from "@/lib/site";
+import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 
-const FREE = ["3 new videos per day", "Summary, notes, LinkedIn/blog post", "Chat with the video", "Videos up to 60 minutes"];
-const PRO = ["Unlimited videos", "Everything in Free", "Cancel anytime"];
+const FREE = [`${FREE_CREDITS} videos, one time`, `Videos up to ${FREE_MAX_MINUTES} minutes`, "Summary, notes, LinkedIn/blog post", "Chat with the video"];
+const PRO = [`${PRO_MONTHLY_CREDITS} credits every month`, `1 credit covers ${CREDIT_MINUTES} minutes of video`, `Videos up to ${MAX_VIDEO_MINUTES} minutes`, "Everything in Free", "Cancel anytime"];
 
 function Plan({ name, price, per, features, cta, highlight }: { name: string; price: string; per?: string; features: string[]; cta: ReactNode; highlight?: boolean }) {
   return (

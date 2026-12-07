@@ -1,16 +1,16 @@
 # YouTube AI-Genie
 
 Paste a YouTube link → summary, notes, LinkedIn/blog post, and a chat with the video.
-Free: 3 new videos/day (videos ≤ 60 min). Pro: ₹299/month via Razorpay.
+Free: 2 videos once per user (≤ 15 min). Pro: ₹299/month via Razorpay, 40 credits (1 credit = 15 min, videos ≤ 60 min).
 
-Stack: Next.js 15 (App Router, UI) · TypeScript · Tailwind · **Python FastAPI API (`backend/`)** · Supabase (auth + Postgres + RLS) · Groq `llama-3.3-70b-versatile` · Supadata transcripts · Razorpay Subscriptions · Vercel.
+Stack: Next.js 15 (App Router, UI) · TypeScript · Tailwind · **Python FastAPI API (`backend/`)** · Supabase (auth + Postgres + RLS) · Google Gemini · Supadata transcripts · Razorpay Subscriptions · Vercel.
 
 ## Structure
 ```
 backend/                 Python FastAPI API  (deploy as its own service)
   app/main.py            app factory, error handlers
   app/routers/           videos, chat, billing (Razorpay), health
-  app/services/          llm (Groq), transcript (Supadata), youtube
+  app/services/          llm (Gemini), transcript (Supadata), youtube
   app/core/              config, db (Supabase), security (auth), errors
   index.py               deployment entrypoint (exposes `app`)
   supabase/migrations/   database schema
@@ -41,19 +41,19 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
 ## Launch checklist (step 2 + 7 + 8)
-1. **Supabase**: create a project → SQL editor → run `backend/supabase/migrations/0001_init.sql`.
+1. **Supabase**: create a project → SQL editor → run `backend/supabase/migrations/0001_init.sql`, then `0002_credits.sql`.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
    - Auth → URL configuration: Site URL = your domain; add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
-   - Copy URL, anon key, service-role key into env.
+   - Backend env: URL + service-role key. Frontend env: URL + anon key.
 2. **Transcripts**: create a Supadata account → `TRANSCRIPT_API_KEY`.
-3. **Groq**: `GROQ_API_KEY`.
+3. **Gemini** (Google AI Studio): `GEMINI_API_KEY`.
 4. **Razorpay (test mode first)**: create a monthly ₹299 Plan → `RAZORPAY_PLAN_ID`; copy `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
    Webhook: URL `https://<domain>/api/razorpay/webhook`, secret = `RAZORPAY_WEBHOOK_SECRET`, events:
-   `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.completed`, `subscription.halted`.
+   `subscription.charged`, `subscription.cancelled`, `subscription.completed`, `subscription.halted`, `subscription.expired`.
 5. **Vercel**: see "Deploy" above; use the Pro plan once payments are live and connect your domain.
-6. Test on a phone: sign in → process a video → hit the 3/day limit → pay (test card) → plan becomes Pro.
+6. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
 
 ## Security notes
-- `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `RAZORPAY_KEY_SECRET`, webhook secret are server-only (used only by the Python API in `backend/` and the frontend `server-only` admin client).
-- All writes to `videos`, `outputs`, `usage`, `chats` and `profiles.plan` happen server-side; RLS lets users only read their own rows.
-- Limits (3/day free, 60 min max) are enforced in the Python `/api/process` endpoint (`backend/app/routers/videos.py`), not in the UI.
+- `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RAZORPAY_KEY_SECRET`, webhook secret are used only by the Python API in `backend/`.
+- All writes to `videos`, `outputs`, `usage`, `chats` and `profiles` (plan, credits) happen server-side; RLS lets users only read their own rows.
+- Credit and length limits are enforced in the Python `/api/process` endpoint (`backend/app/routers/videos.py`), not in the UI.

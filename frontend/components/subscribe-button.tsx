@@ -68,11 +68,44 @@ export function SubscribeButton({ isPro }: { isPro: boolean }) {
     }
   }
 
-  if (isPro) return <Button className="w-full" disabled>You&apos;re on Pro</Button>;
+  if (isPro) return <CancelSubscription />;
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={start} disabled={state !== "idle"}>
         {state === "loading" ? "Starting…" : state === "activating" ? "Activating Pro…" : "Upgrade to Pro"}
+      </Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+function CancelSubscription() {
+  const [state, setState] = useState<"idle" | "loading" | "cancelled">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function cancel() {
+    if (!window.confirm("Cancel Pro? You keep access until the end of the period you paid for.")) return;
+    setError(null);
+    setState("loading");
+    try {
+      const res = await apiFetch("/api/razorpay/cancel", { method: "POST" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error?.message ?? "Couldn't cancel. Please try again.");
+      setState("cancelled");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setState("idle");
+    }
+  }
+
+  if (state === "cancelled") {
+    return <p className="text-sm">Cancelled. You keep Pro until the end of the period you paid for.</p>;
+  }
+  return (
+    <div className="space-y-2">
+      <p className="text-center text-sm font-medium">You&apos;re on Pro</p>
+      <Button variant="outline" className="w-full" onClick={cancel} disabled={state === "loading"}>
+        {state === "loading" ? "Cancelling…" : "Cancel subscription"}
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

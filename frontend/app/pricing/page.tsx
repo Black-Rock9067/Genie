@@ -5,14 +5,14 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { SubscribeButton } from "@/components/subscribe-button";
-import { getPlan } from "@/lib/plan";
+import { getProfile } from "@/lib/plan";
 
 export const metadata = { title: "Pricing" };
 export const dynamic = "force-dynamic";
 
 export default async function PricingPage() {
   const user = await getOptionalUser();
-  const plan = user ? await getPlan(user.id) : "free";
+  const plan = user ? (await getProfile(user.id)).plan : "free";
   return (
     <>
       <SiteHeader signedIn={!!user} />
