@@ -1,6 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { BUSINESS_NAME, SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
+import { BUSINESS_NAME, SITE_NAME, PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata = { title: "Terms of Service" };
 
@@ -14,11 +14,17 @@ export default function Page() {
         <p>By using {SITE_NAME} you agree to these terms.</p>
         <h2>The service</h2>
         <p>{SITE_NAME} generates summaries, notes, social posts and chat answers from YouTube video transcripts using AI. Output may be inaccurate or incomplete; review it before relying on or publishing it.</p>
-        <h2>Accounts and plans</h2>
+        <h2>{PAYMENTS_ENABLED ? "Accounts and plans" : "Accounts and free use"}</h2>
         <ul>
           <li>Free: 2 videos, once per user, each up to 15 minutes long.</li>
-          <li>Pro plan: ₹299 per month, billed monthly through Razorpay, renews until cancelled. Includes 40 credits per billing month (1 credit covers up to 15 minutes of video; videos up to 60 minutes). Unused credits do not carry over.</li>
-          <li>You may cancel any time; access continues to the end of the paid period.</li>
+          {PAYMENTS_ENABLED ? (
+            <>
+              <li>Pro plan: ₹299 per month, billed monthly through Razorpay, renews until cancelled. Includes 40 credits per billing month (1 credit covers up to 15 minutes of video; videos up to 60 minutes). Unused credits do not carry over.</li>
+              <li>You may cancel any time; access continues to the end of the paid period.</li>
+            </>
+          ) : (
+            <li>{SITE_NAME} is currently free and takes no payments. If we add paid plans, we will update these terms before charging anyone.</li>
+          )}
         </ul>
         <h2>Acceptable use</h2>
         <p>Do not abuse, scrape or overload the service, attempt to bypass limits, or use it to infringe others rights. You are responsible for how you use generated content and for respecting the rights of the original video creators. {SITE_NAME} is not affiliated with YouTube or Google.</p>
