@@ -1,4 +1,4 @@
-"""YouTube AI-Genie API (FastAPI) application factory."""
+"""Genie API (FastAPI) application factory."""
 
 import logging
 
@@ -18,7 +18,7 @@ def _error(code: str, message: str, status: int) -> JSONResponse:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="YouTube AI-Genie API", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Genie API", docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, e: ApiError):

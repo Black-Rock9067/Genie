@@ -48,7 +48,7 @@ export function SubscribeButton({ isPro }: { isPro: boolean }) {
       new window.Razorpay({
         key: json.keyId,
         subscription_id: json.subscriptionId,
-        name: "YouTube AI-Genie",
+        name: "Genie",
         description: "Pro plan — ₹299/month",
         prefill: { email: json.email ?? undefined },
         theme: { color: "#7c3aed" },

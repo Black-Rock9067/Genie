@@ -1,4 +1,4 @@
-# YouTube AI-Genie
+# Genie
 
 Paste a YouTube link → summary, notes, LinkedIn/blog post, and a chat with the video.
 Free: 2 videos once per user (≤ 15 min). Pro: ₹299/month via Razorpay, 40 credits (1 credit = 15 min, videos ≤ 60 min).
