@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PRO_PRICE_INR } from "@/lib/site";
+import { PAYMENTS_ENABLED, PRO_PRICE_INR } from "@/lib/site";
 import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 
 const FREE = [`${FREE_CREDITS} videos, one time`, `Videos up to ${FREE_MAX_MINUTES} minutes`, "Summary, notes, LinkedIn/blog post", "Chat with the video"];
@@ -28,9 +28,9 @@ function Plan({ name, price, per, features, cta, highlight }: { name: string; pr
 
 export function PricingCards({ freeCta, proCta }: { freeCta: ReactNode; proCta: ReactNode }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className={PAYMENTS_ENABLED ? "grid gap-4 md:grid-cols-2" : "mx-auto grid max-w-sm gap-4"}>
       <Plan name="Free" price="₹0" features={FREE} cta={freeCta} />
-      <Plan name="Pro" price={`₹${PRO_PRICE_INR}`} per="/month" features={PRO} cta={proCta} highlight />
+      {PAYMENTS_ENABLED && <Plan name="Pro" price={`₹${PRO_PRICE_INR}`} per="/month" features={PRO} cta={proCta} highlight />}
     </div>
   );
 }

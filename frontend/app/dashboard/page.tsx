@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/plan";
 import { CREDIT_MINUTES, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES } from "@/lib/limits";
+import { PAYMENTS_ENABLED } from "@/lib/site";
 import { AppHeader } from "@/components/app-header";
 import { ProcessForm } from "@/components/process-form";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export default async function Dashboard() {
               ? `${credits} credits left. 1 credit covers ${CREDIT_MINUTES} minutes; videos up to ${MAX_VIDEO_MINUTES} minutes.`
               : credits > 0
                 ? `${credits} free ${credits === 1 ? "video" : "videos"} left, up to ${FREE_MAX_MINUTES} minutes each.`
-                : "You've used your free videos. Upgrade to Pro to process more."}
+                : `You've used your free videos. ${PAYMENTS_ENABLED ? "Upgrade to Pro to process more." : "Paid plans are coming soon."}`}
           </p>
         </section>
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAYMENTS_ENABLED } from "@/lib/site";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 
@@ -14,7 +15,7 @@ export function AppHeader({ plan, credits }: { plan?: "free" | "pro"; credits?: 
           {credits !== undefined && (
             <span className="text-sm text-muted-foreground">{credits} {credits === 1 ? "credit" : "credits"}</span>
           )}
-          {plan && (
+          {PAYMENTS_ENABLED && plan && (
             <Link href="/pricing" className="text-sm font-medium text-primary">{plan === "free" ? "Upgrade" : "Plan"}</Link>
           )}
           <SignOutButton />

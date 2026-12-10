@@ -16,10 +16,11 @@ test.describe("landing page", () => {
 });
 
 test.describe("pricing page", () => {
-  test("shows the pricing heading and a sign-in CTA for Pro", async ({ page }) => {
+  test("shows only the free plan", async ({ page }) => {
     await page.goto("/pricing");
     await expect(page.getByRole("heading", { name: "Simple, honest pricing" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in to go Pro" })).toHaveAttribute("href", "/login?next=/pricing");
+    await expect(page.getByRole("link", { name: "Start free" })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("link", { name: "Sign in to go Pro" })).toHaveCount(0);
   });
 });
 
