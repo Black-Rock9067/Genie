@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PAYMENTS_ENABLED } from "@/lib/site";
 
 export function ProcessForm() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export function ProcessForm() {
       {error && (
         <p className="text-sm text-destructive">
           {error.message}{" "}
-          {(error.code === "INSUFFICIENT_CREDITS" || error.code === "UPGRADE_REQUIRED") && (
+          {PAYMENTS_ENABLED && (error.code === "INSUFFICIENT_CREDITS" || error.code === "UPGRADE_REQUIRED") && (
             <Link href="/pricing" className="font-medium underline">See plans</Link>
           )}
         </p>
