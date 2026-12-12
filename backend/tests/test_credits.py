@@ -1,8 +1,5 @@
-"""Credit rules for /api/process, the Razorpay webhook/cancel, and the Gemini client."""
+"""Credit rules for /api/process and the Gemini client. Payments are in test_payments.py."""
 
-import hashlib
-import hmac
-import json
 from unittest.mock import MagicMock
 
 import pytest
@@ -10,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.core.security import User, require_user
 from app.main import app
-from app.routers import billing, videos
+from app.routers import videos
 from app.services import llm
 from app.services.transcript import FetchedTranscript
 
@@ -83,68 +80,6 @@ def test_not_enough_credits_for_long_video(monkeypatch):
     assert (r.status_code, r.json()["error"]["code"]) == (402, "INSUFFICIENT_CREDITS")
 
 
-def webhook(monkeypatch, event, payment_id="pay_1"):
-    monkeypatch.setenv("RAZORPAY_WEBHOOK_SECRET", "s")
-    monkeypatch.setenv("RAZORPAY_PLAN_ID", "plan_1")
-    db = MagicMock()
-    monkeypatch.setattr(billing, "admin", lambda: db)
-    body = {
-        "event": event,
-        "payload": {"subscription": {"entity": {"id": "sub_1", "plan_id": "plan_1", "notes": {"user_id": "u1"}}}},
-    }
-    if payment_id:
-        body["payload"]["payment"] = {"entity": {"id": payment_id}}
-    raw = json.dumps(body).encode()
-    signature = hmac.new(b"s", raw, hashlib.sha256).hexdigest()
-    r = client.post("/api/razorpay/webhook", content=raw, headers={"x-razorpay-signature": signature})
-    assert r.status_code == 200
-    return db
-
-
-def test_charge_grants_credits_keyed_by_payment(monkeypatch):
-    db = webhook(monkeypatch, "subscription.charged")
-    db.rpc.assert_called_once_with(
-        "grant_credits",
-        {"p_payment_id": "pay_1", "p_subscription_id": "sub_1", "p_user_id": "u1", "p_credits": 40},
-    )
-
-
-def test_activated_grants_nothing(monkeypatch):
-    db = webhook(monkeypatch, "subscription.activated")
-    db.rpc.assert_not_called()
-    db.table.assert_not_called()
-
-
-def test_cancel_event_zeroes_credits_only_for_pro(monkeypatch):
-    db = webhook(monkeypatch, "subscription.cancelled", payment_id=None)
-    update = db.table.return_value.update
-    update.assert_called_once_with({"plan": "free", "credits": 0})
-    first = update.return_value.eq
-    first.assert_called_once_with("razorpay_subscription_id", "sub_1")
-    # A free user whose unpaid checkout expires must keep their free credits.
-    first.return_value.eq.assert_called_once_with("plan", "pro")
-
-
-def test_cancel_endpoint_cancels_at_cycle_end(monkeypatch):
-    monkeypatch.setenv("RAZORPAY_KEY_ID", "k")
-    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "s")
-    monkeypatch.setattr(billing, "admin", MagicMock())
-    monkeypatch.setattr(billing, "maybe_one", lambda _q: {"plan": "pro", "razorpay_subscription_id": "sub_1"})
-    post = MagicMock()
-    monkeypatch.setattr(billing.httpx, "post", post)
-    assert client.post("/api/razorpay/cancel").status_code == 200
-    assert post.call_args.args[0] == "https://api.razorpay.com/v1/subscriptions/sub_1/cancel"
-    assert post.call_args.kwargs["json"] == {"cancel_at_cycle_end": 1}
-
-
-def test_cancel_endpoint_rejects_free_user(monkeypatch):
-    monkeypatch.setenv("RAZORPAY_KEY_ID", "k")
-    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "s")
-    monkeypatch.setattr(billing, "admin", MagicMock())
-    monkeypatch.setattr(billing, "maybe_one", lambda _q: {"plan": "free", "razorpay_subscription_id": None})
-    assert client.post("/api/razorpay/cancel").status_code == 409
-
-
 def test_llm_calls_gemini(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "g")
     post = MagicMock()
@@ -164,3 +99,11 @@ def test_llm_falls_back_when_model_is_overloaded(monkeypatch):
     monkeypatch.setattr(llm.httpx, "post", post)
     assert llm.complete([{"role": "user", "content": "q"}]) == "hi"
     assert [c.kwargs["json"]["model"] for c in post.call_args_list] == [llm.MODEL, llm.FALLBACK_MODEL]
+
+
+@pytest.mark.parametrize("enabled,upsell", [("true", True), ("", False)])
+def test_out_of_credits_message_follows_the_payments_switch(monkeypatch, enabled, upsell):
+    monkeypatch.setenv("RAZORPAY_PLAN_ID", "plan_1")  # keys alone must not advertise Pro
+    monkeypatch.setenv("PAYMENTS_ENABLED", enabled)
+    setup_process(monkeypatch, credits=0)
+    assert ("Upgrade to Pro" in process().json()["error"]["message"]) is upsell

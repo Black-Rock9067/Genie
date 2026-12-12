@@ -4,6 +4,7 @@ import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
 import { PAYMENTS_ENABLED } from "@/lib/site";
 import { PricingCards } from "@/components/pricing-cards";
+import { FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES } from "@/lib/limits";
 import { HeroPreview } from "@/components/hero-preview";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -27,8 +28,8 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  ["Which videos work?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? "15 minutes on Free and 60 minutes on Pro" : "15 minutes"}.`],
-  ["What do I get for free?", "2 videos, once, when you sign up. Re-opening a video you already processed never costs anything."],
+  ["Which videos work?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? `${FREE_MAX_MINUTES} minutes on Free and ${MAX_VIDEO_MINUTES} minutes on Pro` : `${FREE_MAX_MINUTES} minutes`}.`],
+  ["What do I get for free?", `${FREE_CREDITS} videos, once, when you sign up. Re-opening a video you already processed never costs anything.`],
   ...(PAYMENTS_ENABLED ? [["Can I cancel Pro?", "Yes, any time. See the refund policy for details."]] : []),
   ["Is the AI always right?", "No. Outputs are generated from the transcript and can contain mistakes — review before publishing."],
 ];

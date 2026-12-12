@@ -41,7 +41,7 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
 ## Launch checklist (step 2 + 7 + 8)
-1. **Supabase**: create a project → SQL editor → run `backend/supabase/migrations/0001_init.sql`, then `0002_credits.sql`.
+1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0004`). `0004_payments.sql` must run before the backend that uses it is deployed.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
    - Auth → URL configuration: Site URL = your domain; add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
    - Backend env: URL + service-role key. Frontend env: URL + anon key.
@@ -49,9 +49,19 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. **Gemini** (Google AI Studio): `GEMINI_API_KEY`.
 4. **Razorpay (test mode first)**: create a monthly ₹299 Plan → `RAZORPAY_PLAN_ID`; copy `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
    Webhook: URL `https://<domain>/api/razorpay/webhook`, secret = `RAZORPAY_WEBHOOK_SECRET`, events:
-   `subscription.charged`, `subscription.cancelled`, `subscription.completed`, `subscription.halted`, `subscription.expired`.
+   `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`,
+   `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.expired`.
+   The API refuses checkout unless the plan is exactly ₹299 / monthly / INR (`PRO_PRICE_INR` in `backend/app/core/config.py`).
 5. **Vercel**: see "Deploy" above; use the Pro plan once payments are live and connect your domain.
-6. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
+6. **Turn paid plans on** only when you're ready to charge: set `PAYMENTS_ENABLED=true` on the backend **and** `NEXT_PUBLIC_PAYMENTS_ENABLED=true` on the frontend, then redeploy both. With either off, nobody can start a checkout; existing subscribers can still cancel.
+7. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
+
+## Payments (how it works)
+- `POST /api/razorpay/subscribe` starts (or reuses) the user's Razorpay subscription; only the public key id reaches the browser.
+- After checkout, `POST /api/razorpay/verify` checks Razorpay's signature, the subscription owner and the captured ₹299 payment, then grants Pro + 40 credits at once.
+- The signed webhook handles renewals, failed renewals (`pending`/`halted`) and the end of a subscription. Every grant is keyed by the Razorpay payment id, and every webhook delivery by its event id, so retries never grant twice.
+- `POST /api/razorpay/cancel` cancels at the end of the paid month; the UI shows the end date.
+- `backend/tests/test_pricing_parity.py` fails if the prices or credits shown in `frontend/lib` drift from the API's.
 
 ## Security notes
 - `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RAZORPAY_KEY_SECRET`, webhook secret are used only by the Python API in `backend/`.

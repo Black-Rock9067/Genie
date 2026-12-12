@@ -14,7 +14,7 @@ export default function Page() {
         {PAYMENTS_ENABLED ? (
           <>
             <h2>Cancellation</h2>
-            <p>You can cancel your Pro subscription at any time by emailing us. No further charges are made after cancellation, and Pro access continues until the end of the period you already paid for.</p>
+            <p>You can cancel your Pro subscription at any time from the Pricing page, or by emailing us. No further charges are made after cancellation, and Pro access continues until the end of the period you already paid for.</p>
             <h2>Refunds</h2>
             <ul>
               <li>If you are unhappy with Pro, email us within 7 days of your first payment for a full refund.</li>
