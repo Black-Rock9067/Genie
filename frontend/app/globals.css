@@ -49,4 +49,89 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground antialiased; }
+  html { scroll-behavior: smooth; }
+}
+
+/* ---- Hero backdrop (grid + soft spotlight), adapted from a 21st.dev SaaS hero ---- */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 55%, transparent 100%);
+}
+
+/* ---- Animated gradient button, adapted from a 21st.dev gradient button (violet palette) ---- */
+@property --pos-x { syntax: "<percentage>"; initial-value: 11.14%; inherits: false; }
+@property --pos-y { syntax: "<percentage>"; initial-value: 140%; inherits: false; }
+@property --spread-x { syntax: "<percentage>"; initial-value: 150%; inherits: false; }
+@property --spread-y { syntax: "<percentage>"; initial-value: 180.06%; inherits: false; }
+@property --gb-1 { syntax: "<color>"; initial-value: #0a0320; inherits: false; }
+@property --gb-2 { syntax: "<color>"; initial-value: #1a0b45; inherits: false; }
+@property --gb-3 { syntax: "<color>"; initial-value: #3b1a8f; inherits: false; }
+@property --gb-4 { syntax: "<color>"; initial-value: #5b2fd0; inherits: false; }
+@property --gb-5 { syntax: "<color>"; initial-value: #7c4dff; inherits: false; }
+@property --border-angle { syntax: "<angle>"; initial-value: 20deg; inherits: true; }
+@property --border-color-1 { syntax: "<color>"; initial-value: hsla(262, 90%, 80%, 0.25); inherits: true; }
+@property --border-color-2 { syntax: "<color>"; initial-value: hsla(262, 90%, 60%, 0.75); inherits: true; }
+@property --stop-1 { syntax: "<percentage>"; initial-value: 37.35%; inherits: false; }
+@property --stop-2 { syntax: "<percentage>"; initial-value: 61.36%; inherits: false; }
+@property --stop-3 { syntax: "<percentage>"; initial-value: 78.42%; inherits: false; }
+@property --stop-4 { syntax: "<percentage>"; initial-value: 89.52%; inherits: false; }
+@property --stop-5 { syntax: "<percentage>"; initial-value: 100%; inherits: false; }
+
+.gradient-button {
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--primary) 70%, transparent);
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--gb-1) var(--stop-1),
+    var(--gb-2) var(--stop-2),
+    var(--gb-3) var(--stop-3),
+    var(--gb-4) var(--stop-4),
+    var(--gb-5) var(--stop-5)
+  );
+}
+.gradient-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(var(--border-angle), var(--border-color-1), var(--border-color-2));
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.gradient-button:hover:not(:disabled) {
+  --pos-x: 0%;
+  --pos-y: 91.51%;
+  --spread-x: 120.24%;
+  --spread-y: 103.18%;
+  --gb-1: #c4b5fd;
+  --gb-2: #8b5cf6;
+  --gb-3: #6d28d9;
+  --gb-4: #2a0f6b;
+  --gb-5: #0a0320;
+  --border-angle: 190deg;
+  --border-color-1: hsla(262, 100%, 92%, 0.15);
+  --border-color-2: hsla(262, 100%, 92%, 0.65);
+  --stop-1: 0%;
+  --stop-2: 8.8%;
+  --stop-3: 21.44%;
+  --stop-4: 71.34%;
+  --stop-5: 85.76%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gradient-button {
+    transition:
+      --pos-x 0.5s, --pos-y 0.5s, --spread-x 0.5s, --spread-y 0.5s,
+      --gb-1 0.5s, --gb-2 0.5s, --gb-3 0.5s, --gb-4 0.5s, --gb-5 0.5s,
+      --border-angle 0.5s, --border-color-1 0.5s, --border-color-2 0.5s,
+      --stop-1 0.5s, --stop-2 0.5s, --stop-3 0.5s, --stop-4 0.5s, --stop-5 0.5s,
+      transform 0.2s;
+  }
+  .gradient-button:hover:not(:disabled) { transform: translateY(-1px); }
 }
