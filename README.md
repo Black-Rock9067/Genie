@@ -40,6 +40,8 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 2. **Frontend**: new Vercel project → Root Directory `frontend` → add the variables from `frontend/.env.example`, with `BACKEND_URL` = the backend URL from step 1 and `NEXT_PUBLIC_SITE_URL` = your domain.
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
+The frontend's production build stops with an error if `BACKEND_URL`, the Supabase variables, `NEXT_PUBLIC_SITE_URL` or `NEXT_PUBLIC_SUPPORT_EMAIL` is missing, so a misconfigured deploy never goes live.
+
 ## Launch checklist (step 2 + 7 + 8)
 1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0004`). `0004_payments.sql` must run before the backend that uses it is deployed.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
