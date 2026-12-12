@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { FileText, PenLine, MessageSquare, ListChecks } from "lucide-react";
+import { ArrowRight, FileText, PenLine, MessageSquare, ListChecks, Sparkles } from "lucide-react";
 import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
 import { PAYMENTS_ENABLED } from "@/lib/site";
 import { PricingCards } from "@/components/pricing-cards";
+import { HeroPreview } from "@/components/hero-preview";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
+import { GradientButton } from "@/components/ui/gradient-button";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
@@ -31,10 +33,8 @@ const FAQ = [
   ["Is the AI always right?", "No. Outputs are generated from the transcript and can contain mistakes — review before publishing."],
 ];
 
-const DEMO_SUMMARY =
-  "A practical guide to building habits that last. Tiny, consistent actions beat motivation, and the right environment makes good behaviour the easy one.\n\n- Start with a two-minute version of the habit\n- Attach it to something you already do daily\n- Track streaks, but never miss twice";
-const DEMO_POST =
-  "Most people fail at habits because they aim too big.\n\nI just watched a 40-minute talk that changed how I think about it:\n\n- Make it tiny (two minutes)\n- Anchor it to an existing routine\n- Never miss twice\n\nWhat's one habit you could shrink today?\n\n#habits #productivity";
+// Staggered entrance (tw-animate-css). Disabled automatically for reduced-motion users.
+const reveal = "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-700 motion-reduce:animate-none";
 
 export default async function Home() {
   const user = await getOptionalUser();
@@ -43,23 +43,112 @@ export default async function Home() {
     <>
       <SiteHeader signedIn={!!user} />
       <main>
-        <section className="bg-gradient-to-b from-accent/60 to-background">
-          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
-            <div className="space-y-5">
-              <p className="inline-block rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary">2 videos free</p>
-              <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-                Turn any YouTube video into notes, a post, and a chat.
-              </h1>
-              <p className="text-lg text-muted-foreground">
-                Paste a link. Get a summary, study notes and a ready-to-post LinkedIn draft — then ask the video questions.
-              </p>
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <div className="hero-grid absolute inset-0" />
+            <div className="absolute left-1/2 top-[-6rem] h-[340px] w-[640px] -translate-x-1/2 rounded-full bg-primary/20 blur-[110px]" />
+          </div>
+          <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pb-16 pt-14 text-center md:pb-24 md:pt-20">
+            <p className={`${reveal} inline-flex items-center gap-1.5 rounded-full border bg-background/70 px-3.5 py-1.5 text-xs font-medium text-primary backdrop-blur`}>
+              <Sparkles className="size-3.5" aria-hidden />
+              2 videos free
+            </p>
+            <h1 style={{ animationDelay: "80ms" }} className={`${reveal} mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl`}>
+              Turn any YouTube video into{" "}
+              <span className="bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">notes, a post, and a chat.</span>
+            </h1>
+            <p style={{ animationDelay: "160ms" }} className={`${reveal} mt-6 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl`}>
+              Paste a link. Get a summary, study notes and a ready-to-post LinkedIn draft — then ask the video questions.
+            </p>
+            <div style={{ animationDelay: "240ms" }} className={`${reveal} mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4`}>
+              <GradientButton asChild size="lg" className="w-full sm:w-auto">
+                <Link href={cta}>{user ? "Go to dashboard" : "Get started free"} <ArrowRight /></Link>
+              </GradientButton>
+              <Button asChild size="lg" variant="outline" className="w-full rounded-xl bg-background/70 backdrop-blur sm:w-auto">
+                <a href="#demo">See an example</a>
+              </Button>
             </div>
-            <Card className="shadow-lg">
+            <p style={{ animationDelay: "300ms" }} className={`${reveal} mt-4 text-xs text-muted-foreground`}>No card needed. Sign in with Google in seconds.</p>
+            <div id="demo" style={{ animationDelay: "380ms" }} className={`${reveal} mt-12 w-full max-w-3xl scroll-mt-24 md:mt-16`}>
+              <HeroPreview />
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="mx-auto max-w-5xl space-y-10 px-4 py-14">
+          <div className="space-y-2 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">How it works</h2>
+            <p className="text-muted-foreground">From link to finished content in three steps.</p>
+          </div>
+          <ol className="relative grid gap-4 md:grid-cols-3">
+            <div aria-hidden className="absolute left-[16%] right-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent md:block" />
+            {STEPS.map(([n, t, d]) => (
+              <li key={n} className="relative space-y-3 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+                <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-500 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/30">{n}</span>
+                <div className="space-y-1"><p className="font-semibold">{t}</p><p className="text-sm text-muted-foreground">{d}</p></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Features */}
+        <section className="mx-auto max-w-5xl space-y-10 px-4 pb-14">
+          <div className="space-y-2 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Everything from one link</h2>
+            <p className="text-muted-foreground">One paste, four ways to use the video.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="group relative space-y-3 overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+                <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-primary/10 blur-2xl transition-opacity group-hover:opacity-100 md:opacity-0" />
+                <span className="relative flex size-10 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-primary/10"><Icon className="size-5" /></span>
+                <p className="relative font-semibold">{title}</p>
+                <p className="relative text-sm text-muted-foreground">{text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="mx-auto max-w-3xl space-y-8 px-4 pb-14 pt-2">
+          <div className="space-y-2 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Simple pricing</h2>
+            <p className="text-muted-foreground">Start free. Upgrade only when you need more.</p>
+          </div>
+          <PricingCards
+            freeCta={<Button asChild variant="outline" className="w-full"><Link href={cta}>Start free</Link></Button>}
+            proCta={<GradientButton asChild className="w-full"><Link href={user ? "/pricing" : "/login?next=/pricing"}>Go Pro</Link></GradientButton>}
+          />
+        </section>
+
+        {/* FAQ */}
+        <section className="mx-auto max-w-3xl space-y-4 px-4 pb-14">
+          <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">Questions</h2>
+          <div className="divide-y rounded-2xl border bg-card">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group p-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium marker:hidden [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <span aria-hidden className="text-lg leading-none text-muted-foreground transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Final call to action + sign-up */}
+        <section className="relative overflow-hidden px-4 pb-20 pt-6">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-full bg-gradient-to-t from-accent/60 to-transparent" />
+          <div className="mx-auto max-w-md">
+            <Card className="shadow-xl shadow-primary/10">
               <CardContent className="space-y-4 p-6">
                 {user ? (
                   <>
                     <h2 className="text-lg font-semibold">Welcome back</h2>
-                    <Button asChild size="lg" className="w-full"><Link href="/dashboard">Go to dashboard</Link></Button>
+                    <GradientButton asChild size="lg" className="w-full"><Link href="/dashboard">Go to dashboard</Link></GradientButton>
                   </>
                 ) : (
                   <>
@@ -70,64 +159,6 @@ export default async function Home() {
                 )}
               </CardContent>
             </Card>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-5xl space-y-8 px-4 py-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight">How it works</h2>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {STEPS.map(([n, t, d]) => (
-              <li key={n} className="flex gap-3 rounded-xl border p-4">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{n}</span>
-                <div><p className="font-semibold">{t}</p><p className="text-sm text-muted-foreground">{d}</p></div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mx-auto max-w-5xl space-y-8 px-4 pb-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight">Everything from one link</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="space-y-2 rounded-xl border p-4">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary"><Icon className="size-5" /></span>
-                <p className="font-semibold">{title}</p>
-                <p className="text-sm text-muted-foreground">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-5xl space-y-6 px-4 pb-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight">See what you get</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {([["Summary", DEMO_SUMMARY], ["LinkedIn post", DEMO_POST]] as const).map(([label, text]) => (
-              <div key={label} className="rounded-xl border bg-card p-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">{label}</p>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed">{text}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-center text-xs text-muted-foreground">Example output.</p>
-        </section>
-
-        <section id="pricing" className="mx-auto max-w-3xl space-y-6 px-4 pb-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight">Simple pricing</h2>
-          <PricingCards
-            freeCta={<Button asChild variant="outline" className="w-full"><Link href={cta}>Start free</Link></Button>}
-            proCta={<Button asChild className="w-full"><Link href={user ? "/pricing" : "/login?next=/pricing"}>Go Pro</Link></Button>}
-          />
-        </section>
-
-        <section className="mx-auto max-w-3xl space-y-4 px-4 pb-6">
-          <h2 className="text-center text-2xl font-bold tracking-tight">Questions</h2>
-          <div className="divide-y rounded-xl border">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group p-4">
-                <summary className="cursor-pointer list-none font-medium marker:hidden">{q}</summary>
-                <p className="mt-2 text-sm text-muted-foreground">{a}</p>
-              </details>
-            ))}
           </div>
         </section>
       </main>
