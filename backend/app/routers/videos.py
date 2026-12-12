@@ -4,7 +4,7 @@ import math
 
 from fastapi import APIRouter
 
-from app.core.config import FREE_MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS, SECONDS_PER_CREDIT, env
+from app.core.config import FREE_MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS, SECONDS_PER_CREDIT, payments_enabled
 from app.core.db import admin, get_profile, maybe_one, require_processed
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
@@ -65,7 +65,7 @@ def process(body: ProcessBody, user: CurrentUser):
         raise ApiError(
             "UPGRADE_REQUIRED",
             f"Free videos can be up to {FREE_MAX_VIDEO_SECONDS // 60} minutes."
-            + (" Upgrade to Pro for longer ones." if env("RAZORPAY_PLAN_ID") else ""),
+            + (" Upgrade to Pro for longer ones." if payments_enabled() else ""),
             402,
         )
 
@@ -82,7 +82,7 @@ def process(body: ProcessBody, user: CurrentUser):
 def _out_of_credits(plan: str) -> str:
     if plan == "pro":
         return "You've used all your credits for this month. They renew on your next billing date."
-    if env("RAZORPAY_PLAN_ID"):
+    if payments_enabled():
         return "You've used your free videos. Upgrade to Pro to keep going."
     return "You've used your free videos. Paid plans are coming soon."
 

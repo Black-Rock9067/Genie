@@ -18,7 +18,7 @@ export default function Page() {
           <li>Usage data: which YouTube videos you process and when, used to apply usage limits and show your history.</li>
           <li>Content: transcripts of public YouTube videos you submit, the summaries/notes/posts generated from them, and your chat messages about a video.</li>
           {PAYMENTS_ENABLED && (
-            <li>Payment data: payments are handled by Razorpay. We never see or store your card or UPI details; we store only your subscription ID and plan.</li>
+            <li>Payment data: payments are handled by Razorpay. We never see or store your card or UPI details; we store only your Razorpay subscription and payment IDs, your plan, and its renewal or end date.</li>
           )}
         </ul>
         <h2>How we use it</h2>

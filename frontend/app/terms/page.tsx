@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { BUSINESS_NAME, SITE_NAME, PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
+import { BUSINESS_NAME, SITE_NAME, PAYMENTS_ENABLED, PRO_PRICE_INR, SUPPORT_EMAIL } from "@/lib/site";
+import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 
 export const metadata = { title: "Terms of Service" };
 
@@ -16,10 +17,10 @@ export default function Page() {
         <p>{SITE_NAME} generates summaries, notes, social posts and chat answers from YouTube video transcripts using AI. Output may be inaccurate or incomplete; review it before relying on or publishing it.</p>
         <h2>{PAYMENTS_ENABLED ? "Accounts and plans" : "Accounts and free use"}</h2>
         <ul>
-          <li>Free: 2 videos, once per user, each up to 15 minutes long.</li>
+          <li>Free: {FREE_CREDITS} videos, once per user, each up to {FREE_MAX_MINUTES} minutes long.</li>
           {PAYMENTS_ENABLED ? (
             <>
-              <li>Pro plan: ₹299 per month, billed monthly through Razorpay, renews until cancelled. Includes 40 credits per billing month (1 credit covers up to 15 minutes of video; videos up to 60 minutes). Unused credits do not carry over.</li>
+              <li>Pro plan: ₹{PRO_PRICE_INR} per month, billed monthly through Razorpay, renews until cancelled. Includes {PRO_MONTHLY_CREDITS} credits per billing month (1 credit covers up to {CREDIT_MINUTES} minutes of video; videos up to {MAX_VIDEO_MINUTES} minutes). Unused credits do not carry over.</li>
               <li>You may cancel any time; access continues to the end of the paid period.</li>
             </>
           ) : (

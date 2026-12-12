@@ -3,7 +3,9 @@ import { apiFetch } from "@/lib/api-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { PRO_PRICE_INR, SITE_NAME } from "@/lib/site";
 
+type CheckoutResponse = { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string };
 type RazorpayOptions = {
   key: string;
   subscription_id: string;
@@ -11,7 +13,7 @@ type RazorpayOptions = {
   description: string;
   prefill?: { email?: string };
   theme?: { color: string };
-  handler: () => void;
+  handler: (response: CheckoutResponse) => void;
   modal?: { ondismiss?: () => void };
 };
 declare global {
@@ -31,13 +33,53 @@ function loadCheckout(): Promise<boolean> {
   });
 }
 
-export function SubscribeButton({ isPro }: { isPro: boolean }) {
+type Props = {
+  isPro: boolean;
+  /** Pro was cancelled and runs until `periodEnd`. */
+  cancelScheduled?: boolean;
+  /** Formatted end/renewal date, e.g. "15 Jan 2027". */
+  periodEnd?: string | null;
+};
+
+export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = null }: Props) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "loading" | "activating">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function goToDashboard(delayMs: number) {
+    setTimeout(() => {
+      router.push("/dashboard");
+      router.refresh();
+    }, delayMs);
+  }
+
+  // The API checks Razorpay's signature and the payment itself before granting Pro. The webhook
+  // grants it too, so a dropped connection here never loses a paid upgrade.
+  async function confirm(response: CheckoutResponse) {
+    setState("activating");
+    const res = await apiFetch("/api/razorpay/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(response),
+    }).catch(() => null);
+    if (!res?.ok) {
+      const json = await res?.json().catch(() => null);
+      setError(json?.error?.message ?? "We couldn't confirm your payment yet. Check back in a few minutes before paying again.");
+      setState("idle");
+      return;
+    }
+    if (res.status === 202) {
+      setNotice("Payment received. Pro switches on within a minute; you don't need to pay again.");
+      goToDashboard(6000);
+      return;
+    }
+    goToDashboard(1200);
+  }
 
   async function start() {
     setError(null);
+    setNotice(null);
     setState("loading");
     try {
       const res = await apiFetch("/api/razorpay/subscribe", { method: "POST" });
@@ -48,18 +90,11 @@ export function SubscribeButton({ isPro }: { isPro: boolean }) {
       new window.Razorpay({
         key: json.keyId,
         subscription_id: json.subscriptionId,
-        name: "Genie",
-        description: "Pro plan — ₹299/month",
+        name: SITE_NAME,
+        description: `Pro plan — ₹${PRO_PRICE_INR}/month`,
         prefill: { email: json.email ?? undefined },
         theme: { color: "#7c3aed" },
-        handler: () => {
-          // The webhook flips the plan; give it a moment, then reload.
-          setState("activating");
-          setTimeout(() => {
-            router.push("/dashboard");
-            router.refresh();
-          }, 4000);
-        },
+        handler: (response) => void confirm(response),
         modal: { ondismiss: () => setState("idle") },
       }).open();
     } catch (e) {
@@ -68,23 +103,25 @@ export function SubscribeButton({ isPro }: { isPro: boolean }) {
     }
   }
 
-  if (isPro) return <CancelSubscription />;
+  if (isPro) return <ManageSubscription cancelScheduled={cancelScheduled} periodEnd={periodEnd} />;
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={start} disabled={state !== "idle"}>
         {state === "loading" ? "Starting…" : state === "activating" ? "Activating Pro…" : "Upgrade to Pro"}
       </Button>
+      {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }
 
-function CancelSubscription() {
-  const [state, setState] = useState<"idle" | "loading" | "cancelled">("idle");
+function ManageSubscription({ cancelScheduled, periodEnd }: { cancelScheduled: boolean; periodEnd: string | null }) {
+  const [state, setState] = useState<"idle" | "loading" | "cancelled">(cancelScheduled ? "cancelled" : "idle");
   const [error, setError] = useState<string | null>(null);
+  const until = periodEnd ? `until ${periodEnd}` : "until the end of the period you paid for";
 
   async function cancel() {
-    if (!window.confirm("Cancel Pro? You keep access until the end of the period you paid for.")) return;
+    if (!window.confirm(`Cancel Pro? You keep access ${until}, and you won't be charged again.`)) return;
     setError(null);
     setState("loading");
     try {
@@ -99,11 +136,11 @@ function CancelSubscription() {
   }
 
   if (state === "cancelled") {
-    return <p className="text-sm">Cancelled. You keep Pro until the end of the period you paid for.</p>;
+    return <p className="text-center text-sm">Cancelled. You keep Pro {until}, with no further charges.</p>;
   }
   return (
     <div className="space-y-2">
-      <p className="text-center text-sm font-medium">You&apos;re on Pro</p>
+      <p className="text-center text-sm font-medium">You&apos;re on Pro{periodEnd ? ` · renews ${periodEnd}` : ""}</p>
       <Button variant="outline" className="w-full" onClick={cancel} disabled={state === "loading"}>
         {state === "loading" ? "Cancelling…" : "Cancel subscription"}
       </Button>
