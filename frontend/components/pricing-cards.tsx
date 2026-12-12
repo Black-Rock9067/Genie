@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Crown, Gift } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PAYMENTS_ENABLED, PRO_PRICE_INR } from "@/lib/site";
 import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
@@ -9,16 +9,16 @@ const PRO = [`${PRO_MONTHLY_CREDITS} credits every month`, `1 credit covers ${CR
 
 function Plan({ name, price, per, features, cta, highlight }: { name: string; price: string; per?: string; features: string[]; cta: ReactNode; highlight?: boolean }) {
   const card = (
-    <Card className={highlight ? "h-full border-transparent shadow-xl shadow-primary/10" : "h-full transition-shadow hover:shadow-md"}>
+    <Card className={highlight ? "h-full border-transparent shadow-xl shadow-primary/10 transition-transform hover:-translate-y-0.5" : "h-full transition-all hover:-translate-y-0.5 hover:shadow-md"}>
       <CardHeader className="p-6 pb-4">
-        <CardTitle>{name}</CardTitle>
+        <CardTitle className="flex items-center gap-2">{highlight ? <Crown className="size-4 text-primary" aria-hidden /> : <Gift className="size-4 text-primary" aria-hidden />}{name}</CardTitle>
         <p className="text-4xl font-bold tracking-tight">{price}<span className="text-base font-normal text-muted-foreground">{per}</span></p>
       </CardHeader>
       <CardContent className="space-y-5 p-6 pt-0">
         <ul className="space-y-2.5 text-sm">
-          {features.map((f) => (
+          {features.map((f, i) => (
             <li key={f} className="flex gap-2.5">
-              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Check className="size-3" /></span>
+              <span style={{ "--d": `${200 + i * 90}ms` } as React.CSSProperties} className="pop-in mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Check className="size-3" /></span>
               {f}
             </li>
           ))}
@@ -31,7 +31,7 @@ function Plan({ name, price, per, features, cta, highlight }: { name: string; pr
   if (!highlight) return card;
   return (
     <div className="relative rounded-xl bg-gradient-to-b from-primary via-primary/50 to-primary/10 p-px">
-      <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground shadow-sm">Most popular</span>
+      <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground shadow-sm ring-pulse">Most popular</span>
       {card}
     </div>
   );

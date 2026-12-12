@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, FileText, PenLine, MessageSquare, ListChecks, Sparkles } from "lucide-react";
+import { ArrowRight, Captions, FileText, Link2, ListChecks, MessageSquare, PenLine, Play, Sparkles, WandSparkles } from "lucide-react";
+import { Reveal } from "@/components/reveal";
+import { UseCaseMarquee } from "@/components/use-case-marquee";
 import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
 import { PAYMENTS_ENABLED } from "@/lib/site";
@@ -15,10 +17,10 @@ import { Card, CardContent } from "@/components/ui/card";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  ["1", "Paste a link", "Any public YouTube video with captions."],
-  ["2", "We read the transcript", "Fast, and cached, so repeat videos are instant."],
-  ["3", "Get your content", "Summary, notes and a post — then chat with the video."],
-];
+  [Link2, "Paste a link", "Any public YouTube video with captions."],
+  [Captions, "We read the transcript", "Fast, and cached, so repeat videos are instant."],
+  [WandSparkles, "Get your content", "Summary, notes and a post — then chat with the video."],
+] as const;
 
 const FEATURES = [
   { icon: FileText, title: "Summary", text: "The key takeaways in under a minute of reading." },
@@ -52,8 +54,8 @@ export default async function Home() {
           </div>
           <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pb-16 pt-14 text-center md:pb-24 md:pt-20">
             <p className={`${reveal} inline-flex items-center gap-1.5 rounded-full border bg-background/70 px-3.5 py-1.5 text-xs font-medium text-primary backdrop-blur`}>
-              <Sparkles className="size-3.5" aria-hidden />
-              2 videos free
+              <Sparkles className="size-3.5 ring-pulse rounded-full" aria-hidden />
+              <span className="shimmer-text">2 videos free</span>
             </p>
             <h1 style={{ animationDelay: "80ms" }} className={`${reveal} mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl`}>
               Turn any YouTube video into{" "}
@@ -63,8 +65,8 @@ export default async function Home() {
               Paste a link. Get a summary, study notes and a ready-to-post LinkedIn draft — then ask the video questions.
             </p>
             <div style={{ animationDelay: "240ms" }} className={`${reveal} mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4`}>
-              <GradientButton asChild size="lg" className="w-full sm:w-auto">
-                <Link href={cta}>{user ? "Go to dashboard" : "Get started free"} <ArrowRight /></Link>
+              <GradientButton asChild size="lg" className="group w-full sm:w-auto">
+                <Link href={cta}>{user ? "Go to dashboard" : "Get started free"} <ArrowRight className="transition-transform group-hover:translate-x-1" /></Link>
               </GradientButton>
               <Button asChild size="lg" variant="outline" className="w-full rounded-xl bg-background/70 backdrop-blur sm:w-auto">
                 <a href="#demo">See an example</a>
@@ -72,10 +74,17 @@ export default async function Home() {
             </div>
             <p style={{ animationDelay: "300ms" }} className={`${reveal} mt-4 text-xs text-muted-foreground`}>No card needed. Sign in with Google in seconds.</p>
             <div id="demo" style={{ animationDelay: "380ms" }} className={`${reveal} mt-12 w-full max-w-3xl scroll-mt-24 md:mt-16`}>
-              <HeroPreview />
+              <div className="relative">
+                <div aria-hidden className="pointer-events-none absolute -left-4 -top-6 hidden sm:block"><span style={{ "--d": "0s", "--r": "-8deg" } as React.CSSProperties} className="float-y flex size-12 items-center justify-center rounded-2xl border bg-card text-red-500 shadow-lg"><Play className="size-5 fill-current" /></span></div>
+                <div aria-hidden className="pointer-events-none absolute -right-5 top-10 hidden sm:block"><span style={{ "--d": "1.2s", "--r": "8deg" } as React.CSSProperties} className="float-y flex size-12 items-center justify-center rounded-2xl border bg-card text-primary shadow-lg"><MessageSquare className="size-5" /></span></div>
+                <div aria-hidden className="pointer-events-none absolute -bottom-5 -left-6 hidden sm:block"><span style={{ "--d": "2.4s", "--r": "6deg" } as React.CSSProperties} className="float-y flex size-12 items-center justify-center rounded-2xl border bg-card text-fuchsia-500 shadow-lg"><PenLine className="size-5" /></span></div>
+                <HeroPreview />
+              </div>
             </div>
           </div>
         </section>
+
+        <section className="mx-auto max-w-5xl px-4 pb-4"><Reveal><UseCaseMarquee /></Reveal></section>
 
         {/* How it works */}
         <section className="mx-auto max-w-5xl space-y-10 px-4 py-14">
@@ -84,12 +93,12 @@ export default async function Home() {
             <p className="text-muted-foreground">From link to finished content in three steps.</p>
           </div>
           <ol className="relative grid gap-4 md:grid-cols-3">
-            <div aria-hidden className="absolute left-[16%] right-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent md:block" />
-            {STEPS.map(([n, t, d]) => (
-              <li key={n} className="relative space-y-3 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-500 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/30">{n}</span>
+            <div aria-hidden className="line-grow absolute left-[16%] right-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent md:block" />
+            {STEPS.map(([Icon, t, d], i) => (
+              <Reveal as="li" key={t} delay={i * 120} className="icon-wiggle relative space-y-3 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
+                <span className="relative flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-500 text-primary-foreground shadow-md shadow-primary/30"><Icon className="size-4" aria-hidden /><span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-background text-[10px] font-bold text-primary ring-1 ring-primary/30">{i + 1}</span></span>
                 <div className="space-y-1"><p className="font-semibold">{t}</p><p className="text-sm text-muted-foreground">{d}</p></div>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </section>
@@ -101,13 +110,13 @@ export default async function Home() {
             <p className="text-muted-foreground">One paste, four ways to use the video.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="group relative space-y-3 overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+            {FEATURES.map(({ icon: Icon, title, text }, i) => (
+              <Reveal key={title} delay={i * 100} className="icon-wiggle group relative space-y-3 overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
                 <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-primary/10 blur-2xl transition-opacity group-hover:opacity-100 md:opacity-0" />
-                <span className="relative flex size-10 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-primary/10"><Icon className="size-5" /></span>
+                <span className="relative flex size-10 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-primary/10 transition-transform group-hover:scale-110"><Icon className="size-5" /></span>
                 <p className="relative font-semibold">{title}</p>
                 <p className="relative text-sm text-muted-foreground">{text}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>

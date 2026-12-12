@@ -135,3 +135,36 @@
   }
   .gradient-button:hover:not(:disabled) { transform: translateY(-1px); }
 }
+
+/* ---- Motion kit (inspired by 21st.dev hero patterns). All gated for reduced motion. ---- */
+@keyframes float-y { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-12px) rotate(var(--r, 0deg)); } }
+@keyframes shimmer-x { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes pop-in { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.25); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes line-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.reveal { opacity: 0; transform: translateY(18px); }
+.reveal[data-in="true"] { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+
+.shimmer-text {
+  background-image: linear-gradient(110deg, var(--primary) 30%, #d946ef 45%, #fff 50%, #d946ef 55%, var(--primary) 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.marquee-mask { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .float-y { animation: float-y 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .shimmer-text { animation: shimmer-x 4s linear infinite; }
+  .marquee-track { animation: marquee-x 32s linear infinite; }
+  .marquee-mask:hover .marquee-track { animation-play-state: paused; }
+  .ring-pulse { animation: ring-pulse 2.2s ease-out infinite; }
+  .pop-in { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: var(--d, 0ms); }
+  .line-grow { transform-origin: left; animation: line-grow 1s .3s ease-out both; }
+  .icon-wiggle:hover svg { animation: wiggle .5s ease; }
+}
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(12deg) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+}
