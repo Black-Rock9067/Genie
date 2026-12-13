@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Link2, Sparkles } from "lucide-react";
+import { Link2, Play, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Static example content only: nothing here calls the API or costs a credit.
@@ -14,13 +14,19 @@ const TABS = [
   },
   {
     id: "notes",
-    label: "Study notes",
+    label: "Notes",
     text:
       "Why habits fail\n- The goal is too big to start\n- Motivation fades, systems stay\n\nThe method\n1. Shrink it to two minutes\n2. Anchor it to a daily routine\n3. Track streaks and never miss twice\n\nKey number: 2 minutes is the starting size",
   },
   {
+    id: "chat",
+    label: "Chat",
+    text:
+      "You: What's the two-minute rule?\n\nGenie: Start any habit with a version that takes two minutes or less, so starting is never the hard part.\n\nYou: Any example?\n\nGenie: \"Read one page\" instead of \"read 30 minutes\".",
+  },
+  {
     id: "post",
-    label: "LinkedIn post",
+    label: "Post",
     text:
       "Most people fail at habits because they aim too big.\n\nI just watched a 40-minute talk that changed how I think about it:\n\n- Make it tiny (two minutes)\n- Anchor it to an existing routine\n- Never miss twice\n\nWhat's one habit you could shrink today?\n\n#habits #productivity",
   },
@@ -44,7 +50,7 @@ export function HeroPreview() {
   const active = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="relative rounded-2xl border bg-card/60 p-2 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-3">
+    <div className="relative rounded-3xl border bg-card/60 p-2 shadow-2xl shadow-primary/20 ring-1 ring-primary/5 backdrop-blur-xl sm:p-3">
       <div className="overflow-hidden rounded-xl border bg-background text-left">
         {/* window bar */}
         <div className="flex items-center justify-between border-b bg-muted/50 px-4 py-2.5">
@@ -83,6 +89,18 @@ export function HeroPreview() {
             </button>
           </div>
 
+          {/* video card */}
+          <div className="flex items-center gap-3">
+            <div className="thumb-sheen relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-[radial-gradient(120%_90%_at_20%_10%,#475569,transparent_60%),linear-gradient(160deg,#1e293b,#0b0a14)] sm:w-28">
+              <span className="absolute left-1/2 top-1/2 z-10 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/20 text-white backdrop-blur"><Play className="size-3 fill-current" aria-hidden /></span>
+              <span className="absolute bottom-1 right-1 z-10 rounded bg-black/70 px-1 text-[10px] font-medium text-white">41 min</span>
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">How to build habits that actually last</p>
+              <p className="text-xs text-muted-foreground">41 min video · read in 2 min</p>
+            </div>
+          </div>
+
           {/* tabs */}
           <div role="tablist" aria-label="Example outputs" className="flex flex-wrap gap-2">
             {TABS.map((t) => (
@@ -93,9 +111,9 @@ export function HeroPreview() {
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                   tab === t.id
-                    ? "border-primary/40 bg-primary/10 text-primary"
+                    ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/30"
                     : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -105,7 +123,7 @@ export function HeroPreview() {
           </div>
 
           {/* output */}
-          <div role="tabpanel" className="min-h-[190px] rounded-xl border bg-card p-4 text-sm leading-relaxed" aria-live="polite">
+          <div role="tabpanel" className="min-h-[210px] rounded-xl border bg-card p-4 text-sm leading-relaxed" aria-live="polite">
             {running ? (
               <div className="space-y-2.5" aria-label="Generating example">
                 <div className="h-3 w-11/12 animate-pulse rounded bg-muted" />

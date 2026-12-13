@@ -1,5 +1,6 @@
 import { Logo } from "@/components/logo";
 import { LoginForm } from "@/components/login-form";
+import { GenieMascot } from "@/components/genie-mascot";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata = { title: "Sign in" };
@@ -8,7 +9,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, next } = await searchParams;
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-gradient-to-b from-accent/60 to-background px-4">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-gradient-to-b from-accent to-background px-4">
+      <GenieMascot className="w-24" />
       <Logo />
       <Card className="w-full max-w-sm shadow-lg">
         <CardContent className="space-y-4 p-6">
