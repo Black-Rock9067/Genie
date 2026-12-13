@@ -52,9 +52,16 @@ export function ChatPanel({ videoId, initial }: { videoId: string; initial: Msg[
 
   return (
     <div className="space-y-3">
-      <div className="max-h-[55dvh] min-h-40 space-y-3 overflow-y-auto rounded-lg border bg-card p-3">
+      <div className="max-h-[55dvh] min-h-40 space-y-3 overflow-y-auto rounded-2xl border bg-card p-4">
         {messages.length === 0 && (
-          <p className="text-sm text-muted-foreground">Ask anything about this video. Answers come only from its transcript.</p>
+          <div className="space-y-2">
+            <p className="text-sm text-muted-foreground">Ask anything about this video. Answers come only from its transcript.</p>
+            <div className="flex flex-wrap gap-2">
+              {["What are the 3 main ideas?", "Give me a short quiz", "Explain it simply"].map((q) => (
+                <button key={q} type="button" onClick={() => setInput(q)} className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-accent/70">{q}</button>
+              ))}
+            </div>
+          </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-1"}>
