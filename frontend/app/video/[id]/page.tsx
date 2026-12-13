@@ -6,7 +6,11 @@ import { getProfile } from "@/lib/plan";
 import { AppHeader } from "@/components/app-header";
 import { OutputPanel } from "@/components/output-panel";
 import { ChatPanel } from "@/components/chat-panel";
+import { VideoThumb } from "@/components/video-thumb";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+const tab =
+  "rounded-xl px-4 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md data-[state=active]:shadow-primary/30";
 
 export const dynamic = "force-dynamic";
 
@@ -27,26 +31,27 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <AppHeader plan={plan} credits={credits} />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-        <div>
-          <Link href="/dashboard" className="text-sm text-muted-foreground">← Dashboard</Link>
-          <h1 className="mt-1 text-xl font-bold leading-snug">{video.title}</h1>
-          <a
-            href={`https://www.youtube.com/watch?v=${video.video_id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm text-primary"
-          >
-            Watch on YouTube
-          </a>
+      <AppHeader plan={plan} credits={credits} email={user.email ?? undefined} />
+      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
+        <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">← Back to library</Link>
+        <div className="flex items-center gap-4">
+          <VideoThumb videoId={video.video_id} className="hidden aspect-video w-36 shrink-0 rounded-xl sm:block" />
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold leading-snug sm:text-2xl">{video.title}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {Math.max(1, Math.round(video.duration_seconds / 60))} min ·{" "}
+              <a href={`https://www.youtube.com/watch?v=${video.video_id}`} target="_blank" rel="noreferrer" className="font-medium text-primary">
+                Watch on YouTube
+              </a>
+            </p>
+          </div>
         </div>
         <Tabs defaultValue="summary">
-          <TabsList>
-            <TabsTrigger value="summary">Summary</TabsTrigger>
-            <TabsTrigger value="notes">Notes</TabsTrigger>
-            <TabsTrigger value="post">Post</TabsTrigger>
-            <TabsTrigger value="chat">Chat</TabsTrigger>
+          <TabsList className="h-auto w-full gap-1 rounded-2xl border bg-card p-1 sm:inline-flex sm:w-auto">
+            <TabsTrigger value="summary" className={tab}>Summary</TabsTrigger>
+            <TabsTrigger value="notes" className={tab}>Notes</TabsTrigger>
+            <TabsTrigger value="post" className={tab}>Post</TabsTrigger>
+            <TabsTrigger value="chat" className={tab}>Chat</TabsTrigger>
           </TabsList>
           {(["summary", "notes", "post"] as const).map((t) => (
             <TabsContent key={t} value={t}>

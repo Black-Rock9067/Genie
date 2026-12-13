@@ -41,7 +41,7 @@ export function OutputPanel({ videoId, type, initial }: { videoId: string; type:
         <div className="flex justify-end">
           <CopyButton text={content} />
         </div>
-        <div className="whitespace-pre-wrap rounded-lg border bg-card p-4 text-[15px] leading-relaxed">{content}</div>
+        <div className="whitespace-pre-wrap animate-in fade-in rounded-2xl border bg-card p-5 text-[15px] leading-relaxed duration-300 sm:p-6">{content}</div>
       </div>
     );
   }
@@ -53,5 +53,10 @@ export function OutputPanel({ videoId, type, initial }: { videoId: string; type:
       </div>
     );
   }
-  return <p className="animate-pulse text-sm text-muted-foreground">{loading ? "Generating…" : "Loading…"}</p>;
+  return (
+    <div className="space-y-3 rounded-2xl border bg-card p-6" role="status">
+      <p className="text-sm font-medium text-primary">{loading ? "Your genie is writing this…" : "Loading…"}</p>
+      {[90, 100, 75, 85].map((w) => <div key={w} className="h-3 animate-pulse rounded bg-accent" style={{ width: `${w}%` }} />)}
+    </div>
+  );
 }

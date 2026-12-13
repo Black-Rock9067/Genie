@@ -135,3 +135,16 @@
   }
   .gradient-button:hover:not(:disabled) { transform: translateY(-1px); }
 }
+
+/* ---- Signed-in app: mascot + motion ---- */
+@keyframes genie-float { 50% { transform: translateY(-10px) rotate(2deg); } }
+@keyframes genie-twinkle { 50% { opacity: 0.2; transform: scale(0.7); } }
+@keyframes meter-grow { from { width: 0; } }
+.genie-float { animation: genie-float 4s ease-in-out infinite; }
+.genie-twinkle { animation: genie-twinkle 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.genie-twinkle-2 { animation-delay: 0.7s; }
+.meter-grow { animation: meter-grow 1.2s 0.3s both; }
+.thumb-sheen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 55%); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .genie-float, .genie-twinkle, .meter-grow { animation: none; }
+}
