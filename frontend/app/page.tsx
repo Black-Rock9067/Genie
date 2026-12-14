@@ -1,169 +1,184 @@
 import Link from "next/link";
-import { ArrowRight, FileText, PenLine, MessageSquare, ListChecks, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Check, ChevronDown, GraduationCap, Link2, Lock, Sparkles, Video as VideoIcon, WandSparkles, Wand2 } from "lucide-react";
 import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
 import { PAYMENTS_ENABLED } from "@/lib/site";
 import { PricingCards } from "@/components/pricing-cards";
 import { FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES } from "@/lib/limits";
 import { HeroPreview } from "@/components/hero-preview";
+import { HeroForm } from "@/components/hero-form";
+import { SampleOutput } from "@/components/sample-output";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
-import { GradientButton } from "@/components/ui/gradient-button";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  ["1", "Paste a link", "Any public YouTube video with captions."],
-  ["2", "We read the transcript", "Fast, and cached, so repeat videos are instant."],
-  ["3", "Get your content", "Summary, notes and a post — then chat with the video."],
+  { icon: Link2, title: "Paste the link", text: "Add any public YouTube video with captions." },
+  { icon: WandSparkles, title: "Analyze with AI", text: "We read the transcript and understand the content." },
+  { icon: BookOpen, title: "Get useful outputs", text: "Summary, study notes, posts and a chat assistant." },
 ];
 
-const FEATURES = [
-  { icon: FileText, title: "Summary", text: "The key takeaways in under a minute of reading." },
-  { icon: ListChecks, title: "Study notes", text: "Structured sections with definitions, steps and numbers." },
-  { icon: PenLine, title: "LinkedIn / blog post", text: "A ready-to-edit draft with a hook and hashtags." },
-  { icon: MessageSquare, title: "Chat with the video", text: "Answers come only from the transcript, never invented." },
+const USE_CASES = [
+  { icon: GraduationCap, title: "Students", text: "Turn lectures and tutorials into clear notes, quick summaries and revision material." },
+  { icon: VideoIcon, title: "Creators", text: "Repurpose video insights into ready-to-edit LinkedIn posts, blog drafts and content ideas." },
+  { icon: Briefcase, title: "Professionals", text: "Stay on top of industry talks, research and expert insights without watching every minute." },
 ];
 
 const FAQ = [
-  ["Which videos work?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? `${FREE_MAX_MINUTES} minutes on Free and ${MAX_VIDEO_MINUTES} minutes on Pro` : `${FREE_MAX_MINUTES} minutes`}.`],
+  ["How does Genie work?", "Paste a YouTube link. Genie fetches the video's transcript, then uses AI to write a summary, study notes, a LinkedIn post and a blog post, and lets you chat with the video."],
+  ["Is the AI answer really based on the video?", "Outputs and chat answers are generated from the video's transcript, not from the open web. AI can still make mistakes, so review anything important before you publish it."],
+  ["What types of videos work best?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? `${FREE_MAX_MINUTES} minutes on Free and ${MAX_VIDEO_MINUTES} minutes on Pro` : `${FREE_MAX_MINUTES} minutes`}.`],
   ["What do I get for free?", `${FREE_CREDITS} videos, once, when you sign up. Re-opening a video you already processed never costs anything.`],
-  ...(PAYMENTS_ENABLED ? [["Can I cancel Pro?", "Yes, any time. See the refund policy for details."]] : []),
-  ["Is the AI always right?", "No. Outputs are generated from the transcript and can contain mistakes — review before publishing."],
+  ...(PAYMENTS_ENABLED ? [["Can I upgrade or cancel anytime?", "Yes. Upgrade from the pricing page and cancel whenever you like. See the refund policy for details."]] : []),
+  ["Is my data safe and private?", "Your library and conversations are only visible to your account, and we only process the video links you submit. Contact us any time to ask for your data to be deleted."],
 ];
-
-// Staggered entrance (tw-animate-css). Disabled automatically for reduced-motion users.
-const reveal = "animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-700 motion-reduce:animate-none";
 
 export default async function Home() {
   const user = await getOptionalUser();
-  const cta = user ? "/dashboard" : "/login";
+  const signedIn = !!user;
+  const cta = signedIn ? "/dashboard" : "/login";
   return (
     <>
-      <SiteHeader signedIn={!!user} />
+      <SiteHeader signedIn={signedIn} />
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="hero-grid absolute inset-0" />
-            <div className="absolute left-1/2 top-[-6rem] h-[340px] w-[640px] -translate-x-1/2 rounded-full bg-primary/20 blur-[110px]" />
-          </div>
-          <div className="mx-auto flex max-w-5xl flex-col items-center px-4 pb-16 pt-14 text-center md:pb-24 md:pt-20">
-            <p className={`${reveal} inline-flex items-center gap-1.5 rounded-full border bg-background/70 px-3.5 py-1.5 text-xs font-medium text-primary backdrop-blur`}>
-              <Sparkles className="size-3.5" aria-hidden />
-              2 videos free
-            </p>
-            <h1 style={{ animationDelay: "80ms" }} className={`${reveal} mt-6 max-w-3xl text-balance text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl`}>
-              Turn any YouTube video into{" "}
-              <span className="bg-gradient-to-r from-primary via-violet-500 to-fuchsia-500 bg-clip-text text-transparent">notes, a post, and a chat.</span>
-            </h1>
-            <p style={{ animationDelay: "160ms" }} className={`${reveal} mt-6 max-w-2xl text-pretty text-lg text-muted-foreground md:text-xl`}>
-              Paste a link. Get a summary, study notes and a ready-to-post LinkedIn draft — then ask the video questions.
-            </p>
-            <div style={{ animationDelay: "240ms" }} className={`${reveal} mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4`}>
-              <GradientButton asChild size="lg" className="w-full sm:w-auto">
-                <Link href={cta}>{user ? "Go to dashboard" : "Get started free"} <ArrowRight /></Link>
-              </GradientButton>
-              <Button asChild size="lg" variant="outline" className="w-full rounded-xl bg-background/70 backdrop-blur sm:w-auto">
-                <a href="#demo">See an example</a>
-              </Button>
+        <section className="hero-glow">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-24 lg:pt-20">
+            <div className="flex min-w-0 flex-col items-start gap-6">
+              <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-xs font-semibold text-accent-foreground shadow-xs">
+                <Sparkles className="size-3.5 text-primary" aria-hidden /> 2 videos free
+                <span className="hidden text-muted-foreground sm:inline">· YouTube to knowledge, powered by AI</span>
+              </p>
+              <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+                Turn any YouTube video into <span className="text-primary">notes, posts and chat.</span>
+              </h1>
+              <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+                Get clear summaries, structured study notes, ready-to-use LinkedIn and blog posts, and a chat assistant that answers from the video itself.
+              </p>
+              <HeroForm signedIn={signedIn} />
+              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                {["Instant summaries", "Study-ready notes", "AI chat from the transcript"].map((t) => (
+                  <li key={t} className="flex items-center gap-1.5"><Check className="size-4 text-success" strokeWidth={3} aria-hidden /> {t}</li>
+                ))}
+              </ul>
             </div>
-            <p style={{ animationDelay: "300ms" }} className={`${reveal} mt-4 text-xs text-muted-foreground`}>No card needed. Sign in with Google in seconds.</p>
-            <div id="demo" style={{ animationDelay: "380ms" }} className={`${reveal} mt-12 w-full max-w-3xl scroll-mt-24 md:mt-16`}>
-              <HeroPreview />
-            </div>
+            <HeroPreview />
           </div>
         </section>
 
         {/* How it works */}
-        <section className="mx-auto max-w-5xl space-y-10 px-4 py-14">
-          <div className="space-y-2 text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">How it works</h2>
-            <p className="text-muted-foreground">From link to finished content in three steps.</p>
-          </div>
-          <ol className="relative grid gap-4 md:grid-cols-3">
-            <div aria-hidden className="absolute left-[16%] right-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent md:block" />
-            {STEPS.map(([n, t, d]) => (
-              <li key={n} className="relative space-y-3 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-primary to-violet-500 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/30">{n}</span>
-                <div className="space-y-1"><p className="font-semibold">{t}</p><p className="text-sm text-muted-foreground">{d}</p></div>
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+          <SectionHead eyebrow="Simple and fast" title="How Genie works" text="Turn a YouTube video into useful, actionable content in three easy steps." />
+          <ol className="mt-10 grid gap-4 md:grid-cols-3">
+            {STEPS.map(({ icon: Icon, title, text }, i) => (
+              <li key={title} className="relative flex gap-4 rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Icon className="size-6" aria-hidden /></span>
+                <div>
+                  <h3 className="font-semibold"><span className="text-primary">{i + 1}.</span> {title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Features */}
-        <section className="mx-auto max-w-5xl space-y-10 px-4 pb-14">
-          <div className="space-y-2 text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Everything from one link</h2>
-            <p className="text-muted-foreground">One paste, four ways to use the video.</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="group relative space-y-3 overflow-hidden rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
-                <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full bg-primary/10 blur-2xl transition-opacity group-hover:opacity-100 md:opacity-0" />
-                <span className="relative flex size-10 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-primary/10"><Icon className="size-5" /></span>
-                <p className="relative font-semibold">{title}</p>
-                <p className="relative text-sm text-muted-foreground">{text}</p>
+        {/* Interactive example */}
+        <section id="outputs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+          <SectionHead eyebrow="All-in-one outputs" title="Get more from every video" text="Multiple content formats, tailored for learning, creating and sharing. Try the tabs." />
+          <div className="mt-10"><SampleOutput /></div>
+        </section>
+
+        {/* Use cases */}
+        <section id="use-cases" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+          <SectionHead eyebrow="Use cases" title="Built for different goals" text="Whether you're learning, creating or working, Genie helps you do more with video content." />
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {USE_CASES.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary"><Icon className="size-5" aria-hidden /></span>
+                <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Pricing */}
-        <section id="pricing" className="mx-auto max-w-3xl space-y-8 px-4 pb-14 pt-2">
-          <div className="space-y-2 text-center">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Simple pricing</h2>
-            <p className="text-muted-foreground">Start free. Upgrade only when you need more.</p>
+        {/* Trust */}
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="grid gap-8 rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)] sm:p-8 md:grid-cols-2">
+            <div>
+              <h2 className="flex items-center gap-2.5 text-xl font-semibold"><Wand2 className="size-5 text-primary" aria-hidden /> Source-grounded</h2>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                {["Everything is generated from the video's own transcript.", "Chat answers come only from what was said in the video.", "You can read the full transcript next to every output."].map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden />{t}</li>)}
+              </ul>
+            </div>
+            <div className="md:border-l md:pl-8">
+              <h2 className="flex items-center gap-2.5 text-xl font-semibold"><Lock className="size-5 text-primary" aria-hidden /> Your data stays yours</h2>
+              <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+                {["We only process the video links you submit.", "Your library and conversations are visible only to your account.", "Ask us any time to delete your data."].map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden />{t}</li>)}
+              </ul>
+            </div>
           </div>
-          <PricingCards
-            freeCta={<Button asChild variant="outline" className="w-full"><Link href={cta}>Start free</Link></Button>}
-            proCta={<GradientButton asChild className="w-full"><Link href={user ? "/pricing" : "/login?next=/pricing"}>Go Pro</Link></GradientButton>}
-          />
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="mx-auto max-w-4xl scroll-mt-20 px-4 py-16 sm:px-6">
+          <SectionHead eyebrow="Pricing" title="Simple, transparent pricing" text="Start for free and upgrade when you need more." />
+          <div className="mt-10">
+            <PricingCards
+              freeCta={<Button asChild variant="outline" size="lg" className="w-full"><Link href={cta}>Get started free</Link></Button>}
+              proCta={<Button asChild size="lg" className="w-full"><Link href={signedIn ? "/pricing" : "/login?next=/pricing"}>Upgrade to Pro <ArrowRight /></Link></Button>}
+            />
+          </div>
         </section>
 
         {/* FAQ */}
-        <section className="mx-auto max-w-3xl space-y-4 px-4 pb-14">
-          <h2 className="text-center text-2xl font-bold tracking-tight sm:text-3xl">Questions</h2>
-          <div className="divide-y rounded-2xl border bg-card">
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-16 sm:px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight">Frequently asked questions</h2>
+          <div className="mt-8 divide-y rounded-2xl border bg-card shadow-[var(--shadow-card)]">
             {FAQ.map(([q, a]) => (
-              <details key={q} className="group p-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium marker:hidden [&::-webkit-details-marker]:hidden">
+              <details key={q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md font-medium focus-visible:outline-2 focus-visible:outline-ring">
                   {q}
-                  <span aria-hidden className="text-lg leading-none text-muted-foreground transition-transform group-open:rotate-45">+</span>
+                  <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
                 </summary>
-                <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        {/* Final call to action + sign-up */}
-        <section className="relative overflow-hidden px-4 pb-20 pt-6">
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-full bg-gradient-to-t from-accent/60 to-transparent" />
-          <div className="mx-auto max-w-md">
-            <Card className="shadow-xl shadow-primary/10">
-              <CardContent className="space-y-4 p-6">
-                {user ? (
-                  <>
-                    <h2 className="text-lg font-semibold">Welcome back</h2>
-                    <GradientButton asChild size="lg" className="w-full"><Link href="/dashboard">Go to dashboard</Link></GradientButton>
-                  </>
-                ) : (
-                  <>
-                    <h2 className="text-lg font-semibold">Start free in 10 seconds</h2>
-                    <LoginForm />
-                    <p className="text-xs text-muted-foreground">No card needed. By continuing you accept the <Link className="underline" href="/terms">Terms</Link> and <Link className="underline" href="/privacy">Privacy Policy</Link>.</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+        {/* Final CTA */}
+        <section className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+          <div className="grid items-center gap-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a2a8c] via-[#3b2fb8] to-[#5b3fd9] p-8 text-white sm:p-12 md:grid-cols-[1.1fr_1fr]">
+            <div>
+              <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Turn video knowledge into real value</h2>
+              <p className="mt-3 max-w-md text-white/80">Try Genie today and get more from the YouTube videos you watch.</p>
+              {signedIn && <Button asChild size="lg" className="mt-6 bg-white text-primary hover:bg-white/90"><Link href="/dashboard">Open dashboard <ArrowRight /></Link></Button>}
+            </div>
+            {!signedIn && (
+              <div className="rounded-2xl bg-card p-6 text-card-foreground shadow-[var(--shadow-pop)]">
+                <h2 className="text-lg font-semibold">Start free in 10 seconds</h2>
+                <p className="mb-4 mt-1 text-sm text-muted-foreground">No card needed. An account is created automatically.</p>
+                <LoginForm />
+                <p className="mt-4 text-xs text-muted-foreground">By continuing you accept the <Link className="underline" href="/terms">Terms</Link> and <Link className="underline" href="/privacy">Privacy Policy</Link>.</p>
+              </div>
+            )}
           </div>
         </section>
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
+  return (
+    <div className="mx-auto max-w-2xl text-center">
+      <p className="mx-auto w-fit rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{eyebrow}</p>
+      <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+      <p className="mt-3 text-muted-foreground">{text}</p>
+    </div>
   );
 }

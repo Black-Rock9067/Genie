@@ -5,13 +5,19 @@ import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
 
+/** variant "underline": document tabs (video workspace). variant "pill": filter tabs (library). */
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & { variant?: "underline" | "pill" }
+>(({ className, variant = "underline", ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
-    className={cn("inline-flex h-10 w-full items-center rounded-lg bg-muted p-1 text-muted-foreground", className)}
+    data-variant={variant}
+    className={cn(
+      "scroll-thin group/tabs flex max-w-full items-center gap-1 overflow-x-auto",
+      variant === "underline" ? "border-b" : "rounded-xl bg-muted/70 p-1",
+      className
+    )}
     {...props}
   />
 ));
@@ -24,7 +30,9 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex flex-1 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+      "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
+      "group-data-[variant=underline]/tabs:-mb-px group-data-[variant=underline]/tabs:rounded-t-lg group-data-[variant=underline]/tabs:border-b-2 group-data-[variant=underline]/tabs:border-transparent group-data-[variant=underline]/tabs:data-[state=active]:border-primary group-data-[variant=underline]/tabs:data-[state=active]:text-primary",
+      "group-data-[variant=pill]/tabs:rounded-lg group-data-[variant=pill]/tabs:py-1.5 group-data-[variant=pill]/tabs:data-[state=active]:bg-card group-data-[variant=pill]/tabs:data-[state=active]:text-accent-foreground group-data-[variant=pill]/tabs:data-[state=active]:shadow-sm",
       className
     )}
     {...props}
@@ -36,7 +44,11 @@ const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
 >(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content ref={ref} className={cn("mt-4 focus-visible:outline-none", className)} {...props} />
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn("mt-5 focus-visible:outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200", className)}
+    {...props}
+  />
 ));
 TabsContent.displayName = "TabsContent";
 

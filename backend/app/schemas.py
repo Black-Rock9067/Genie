@@ -13,7 +13,14 @@ class ProcessBody(BaseModel):
 
 class GenerateBody(BaseModel):
     videoId: str = Field(pattern=VIDEO_ID_PATTERN)
-    type: Literal["summary", "notes", "post"]
+    type: Literal["summary", "notes", "post", "blog"]
+    regenerate: bool = False
+
+
+class SaveOutputBody(BaseModel):
+    videoId: str = Field(pattern=VIDEO_ID_PATTERN)
+    type: Literal["summary", "notes", "post", "blog"]
+    content: str = Field(min_length=1, max_length=30000)
 
 
 class ChatBody(BaseModel):
