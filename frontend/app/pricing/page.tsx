@@ -17,11 +17,11 @@ export default async function PricingPage() {
   return (
     <>
       <SiteHeader signedIn={!!user} />
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-8">
-        <div className="space-y-2 text-center"><h1 className="text-3xl font-bold tracking-tight">Simple, honest pricing</h1><p className="text-muted-foreground">{PAYMENTS_ENABLED ? "Start free. Upgrade when you need more." : "Free while we launch. Paid plans are coming soon."}</p></div>
+      <main className="mx-auto max-w-4xl space-y-8 px-4 pb-4 pt-12 sm:px-6">
+        <div className="space-y-2 text-center"><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Simple, honest pricing</h1><p className="text-muted-foreground">{PAYMENTS_ENABLED ? "Start free. Upgrade when you need more." : "Free while we launch. Paid plans are coming soon."}</p></div>
         <PricingCards
-          freeCta={<Button asChild variant="outline" className="w-full"><Link href={user ? "/dashboard" : "/login"}>{user ? "Open dashboard" : "Start free"}</Link></Button>}
-          proCta={user ? <SubscribeButton isPro={profile?.plan === "pro"} cancelScheduled={profile?.cancelScheduled} periodEnd={formatDate(profile?.periodEnd ?? null)} /> : <Button asChild className="w-full"><Link href="/login?next=/pricing">Sign in to go Pro</Link></Button>}
+          freeCta={<Button asChild variant="outline" size="lg" className="w-full"><Link href={user ? "/dashboard" : "/login"}>{user ? "Open dashboard" : "Start free"}</Link></Button>}
+          proCta={user ? <SubscribeButton isPro={profile?.plan === "pro"} cancelScheduled={profile?.cancelScheduled} periodEnd={formatDate(profile?.periodEnd ?? null)} /> : <Button asChild size="lg" className="w-full"><Link href="/login?next=/pricing">Sign in to go Pro</Link></Button>}
         />
       </main>
       <SiteFooter />

@@ -3,24 +3,44 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ==========================================================================
+   Genie design tokens. Everything in the UI reads from these variables, so a
+   rebrand or a dark mode is a change in this block only.
+   ========================================================================== */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.02 270);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 270);
-  --primary: oklch(0.55 0.22 285);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.01 285);
-  --secondary-foreground: oklch(0.25 0.03 285);
-  --muted: oklch(0.96 0.005 270);
-  --muted-foreground: oklch(0.5 0.02 270);
-  --accent: oklch(0.95 0.03 285);
-  --accent-foreground: oklch(0.25 0.03 285);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.91 0.01 270);
-  --input: oklch(0.91 0.01 270);
-  --ring: oklch(0.55 0.22 285);
-  --radius: 0.625rem;
+  /* Surfaces */
+  --background: #f7f8fc;
+  --foreground: #12142e;
+  --card: #ffffff;
+  --card-foreground: #12142e;
+  --sidebar: #fbfbfe;
+  --muted: #f1f2f9;
+  --muted-foreground: #5f6580;
+  --border: #e4e6f1;
+  --input: #d9dcec;
+
+  /* Brand: a single restrained indigo */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+  --accent: #eceefe;
+  --accent-foreground: #3730a3;
+  --secondary: #f1f2f9;
+  --secondary-foreground: #1f2347;
+  --ring: #6366f1;
+
+  /* Status */
+  --success: #0f8f4c;
+  --success-soft: #e5f6ec;
+  --warning: #b45309;
+  --warning-soft: #fef3e2;
+  --destructive: #d92d20;
+  --destructive-soft: #fdecea;
+
+  /* Shape + depth */
+  --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(18 20 46 / 0.04), 0 6px 20px -8px rgb(18 20 46 / 0.1);
+  --shadow-pop: 0 12px 40px -12px rgb(18 20 46 / 0.28);
 }
 
 @theme inline {
@@ -28,7 +48,9 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-sidebar: var(--sidebar);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -36,115 +58,54 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground antialiased; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground antialiased; overflow-x: hidden; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 }
 
-/* ---- Hero backdrop (grid + soft spotlight), adapted from a 21st.dev SaaS hero ---- */
-.hero-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 4rem 4rem;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 55%, transparent 100%);
+/* Soft backdrop for the landing hero */
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 78% 0%, rgb(99 102 241 / 0.14), transparent 70%),
+    radial-gradient(40% 40% at 0% 10%, rgb(168 85 247 / 0.08), transparent 70%);
 }
 
-/* ---- Animated gradient button, adapted from a 21st.dev gradient button (violet palette) ---- */
-@property --pos-x { syntax: "<percentage>"; initial-value: 11.14%; inherits: false; }
-@property --pos-y { syntax: "<percentage>"; initial-value: 140%; inherits: false; }
-@property --spread-x { syntax: "<percentage>"; initial-value: 150%; inherits: false; }
-@property --spread-y { syntax: "<percentage>"; initial-value: 180.06%; inherits: false; }
-@property --gb-1 { syntax: "<color>"; initial-value: #0a0320; inherits: false; }
-@property --gb-2 { syntax: "<color>"; initial-value: #1a0b45; inherits: false; }
-@property --gb-3 { syntax: "<color>"; initial-value: #3b1a8f; inherits: false; }
-@property --gb-4 { syntax: "<color>"; initial-value: #5b2fd0; inherits: false; }
-@property --gb-5 { syntax: "<color>"; initial-value: #7c4dff; inherits: false; }
-@property --border-angle { syntax: "<angle>"; initial-value: 20deg; inherits: true; }
-@property --border-color-1 { syntax: "<color>"; initial-value: hsla(262, 90%, 80%, 0.25); inherits: true; }
-@property --border-color-2 { syntax: "<color>"; initial-value: hsla(262, 90%, 60%, 0.75); inherits: true; }
-@property --stop-1 { syntax: "<percentage>"; initial-value: 37.35%; inherits: false; }
-@property --stop-2 { syntax: "<percentage>"; initial-value: 61.36%; inherits: false; }
-@property --stop-3 { syntax: "<percentage>"; initial-value: 78.42%; inherits: false; }
-@property --stop-4 { syntax: "<percentage>"; initial-value: 89.52%; inherits: false; }
-@property --stop-5 { syntax: "<percentage>"; initial-value: 100%; inherits: false; }
+/* Thin, unobtrusive scrollbars inside panels */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--input) transparent; }
 
-.gradient-button {
-  position: relative;
-  appearance: none;
-  cursor: pointer;
-  box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--primary) 70%, transparent);
-  background: radial-gradient(
-    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
-    var(--gb-1) var(--stop-1),
-    var(--gb-2) var(--stop-2),
-    var(--gb-3) var(--stop-3),
-    var(--gb-4) var(--stop-4),
-    var(--gb-5) var(--stop-5)
-  );
-}
-.gradient-button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(var(--border-angle), var(--border-color-1), var(--border-color-2));
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-}
-.gradient-button:hover:not(:disabled) {
-  --pos-x: 0%;
-  --pos-y: 91.51%;
-  --spread-x: 120.24%;
-  --spread-y: 103.18%;
-  --gb-1: #c4b5fd;
-  --gb-2: #8b5cf6;
-  --gb-3: #6d28d9;
-  --gb-4: #2a0f6b;
-  --gb-5: #0a0320;
-  --border-angle: 190deg;
-  --border-color-1: hsla(262, 100%, 92%, 0.15);
-  --border-color-2: hsla(262, 100%, 92%, 0.65);
-  --stop-1: 0%;
-  --stop-2: 8.8%;
-  --stop-3: 21.44%;
-  --stop-4: 71.34%;
-  --stop-5: 85.76%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gradient-button {
-    transition:
-      --pos-x 0.5s, --pos-y 0.5s, --spread-x 0.5s, --spread-y 0.5s,
-      --gb-1 0.5s, --gb-2 0.5s, --gb-3 0.5s, --gb-4 0.5s, --gb-5 0.5s,
-      --border-angle 0.5s, --border-color-1 0.5s, --border-color-2 0.5s,
-      --stop-1 0.5s, --stop-2 0.5s, --stop-3 0.5s, --stop-4 0.5s, --stop-5 0.5s,
-      transform 0.2s;
-  }
-  .gradient-button:hover:not(:disabled) { transform: translateY(-1px); }
+/* Print: the "Export PDF" action prints only the output being exported */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; border: 0; box-shadow: none; padding: 0; }
+  .no-print { display: none !important; }
 }
 
-/* ---- Signed-in app: mascot + motion ---- */
-@keyframes genie-float { 50% { transform: translateY(-10px) rotate(2deg); } }
-@keyframes genie-twinkle { 50% { opacity: 0.2; transform: scale(0.7); } }
-@keyframes meter-grow { from { width: 0; } }
-.genie-float { animation: genie-float 4s ease-in-out infinite; }
-.genie-twinkle { animation: genie-twinkle 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.genie-twinkle-2 { animation-delay: 0.7s; }
-.meter-grow { animation: meter-grow 1.2s 0.3s both; }
-.thumb-sheen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 55%); pointer-events: none; }
+/* Respect reduced-motion everywhere, including library animations */
 @media (prefers-reduced-motion: reduce) {
-  .genie-float, .genie-twinkle, .meter-grow { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

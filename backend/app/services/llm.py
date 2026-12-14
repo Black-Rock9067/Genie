@@ -16,7 +16,7 @@ URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 SINGLE_PASS_CHARS = 200_000
 CHUNK_CHARS = 100_000
 
-OutputType = Literal["summary", "notes", "post"]
+OutputType = Literal["summary", "notes", "post", "blog"]
 
 
 def complete(messages: list[dict], max_tokens: int = 1500) -> str:
@@ -61,6 +61,9 @@ PROMPTS: dict[str, str] = {
     "then 5-8 bullet points with the key takeaways. " + STYLE,
     "notes": "Turn this YouTube video into structured study notes: short section headings in CAPS, "
     "with concise bullet points under each. Include important definitions, numbers, steps and examples. " + STYLE,
+    "blog": "Write a blog post based on this YouTube video: a clear title on the first line, a short intro, "
+    "3-5 sections each with a short heading in CAPS and 1-2 short paragraphs, and a brief conclusion. "
+    "Around 450 words. " + STYLE,
     "post": "Write a LinkedIn post based on this YouTube video: a strong first line hook, 3-5 short paragraphs "
     "or bullets with the main insights, and a closing question for engagement. Max 220 words. "
     "Add 3-4 relevant hashtags at the end. " + STYLE,

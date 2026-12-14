@@ -8,7 +8,7 @@ from app.core.config import FREE_MAX_VIDEO_SECONDS, MAX_VIDEO_SECONDS, SECONDS_P
 from app.core.db import admin, get_profile, maybe_one, require_processed
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
-from app.schemas import GenerateBody, ProcessBody
+from app.schemas import GenerateBody, ProcessBody, SaveOutputBody
 from app.services.llm import generate_output
 from app.services.transcript import fetch_transcript
 from app.services.youtube import parse_video_id
@@ -93,7 +93,7 @@ def generate(body: GenerateBody, user: CurrentUser):
     db = admin()
 
     cached = maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", body.type))
-    if cached:
+    if cached and not body.regenerate:
         return {"type": body.type, "content": cached["content"], "cached": True}
 
     video = maybe_one(db.table("videos").select("title,transcript").eq("video_id", body.videoId))
@@ -104,6 +104,17 @@ def generate(body: GenerateBody, user: CurrentUser):
     db.table("outputs").upsert(
         {"video_id": body.videoId, "type": body.type, "content": content},
         on_conflict="video_id,type",
-        ignore_duplicates=True,
+        ignore_duplicates=not body.regenerate,
     ).execute()
     return {"type": body.type, "content": content, "cached": False}
+
+
+@router.post("/output/save")
+def save_output(body: SaveOutputBody, user: CurrentUser):
+    """Store the user's edited version of a generated output."""
+    require_processed(user.id, body.videoId)
+    admin().table("outputs").upsert(
+        {"video_id": body.videoId, "type": body.type, "content": body.content.strip()},
+        on_conflict="video_id,type",
+    ).execute()
+    return {"type": body.type, "content": body.content.strip()}

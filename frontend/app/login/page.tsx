@@ -8,9 +8,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error, next } = await searchParams;
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-gradient-to-b from-accent/60 to-background px-4">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 hero-glow px-4">
       <Logo />
-      <Card className="w-full max-w-sm shadow-lg">
+      <Card className="w-full max-w-sm shadow-[var(--shadow-pop)]">
         <CardContent className="space-y-4 p-6">
           <div>
             <h1 className="text-xl font-bold">Sign in</h1>

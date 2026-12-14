@@ -42,3 +42,45 @@ test.describe("404", () => {
     await expect(page.getByRole("link", { name: "Go to dashboard" })).toBeVisible();
   });
 });
+
+test.describe("redesigned landing page", () => {
+  test("interactive sample switches output tabs", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("tabpanel")).toContainText("habit loop");
+    await page.getByRole("tab", { name: "LinkedIn post" }).click();
+    await expect(page.getByRole("tabpanel")).toContainText("#habits");
+  });
+
+  test("hero form rejects non-YouTube links and sends signed-out visitors to sign in", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("YouTube URL").fill("https://example.com/x");
+    await page.getByRole("button", { name: "Analyze video" }).click();
+    await expect(page.getByText("Paste a youtube.com or youtu.be link.")).toBeVisible();
+    await page.getByLabel("YouTube URL").fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    await page.getByRole("button", { name: "Analyze video" }).click();
+    await expect(page).toHaveURL(/\/login\?next=%2Fnew/);
+  });
+
+  test("FAQ items expand", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("How does Genie work?").click();
+    await expect(page.getByText("fetches the video's transcript")).toBeVisible();
+  });
+
+  test("mobile menu opens and nothing overflows horizontally", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("link", { name: "FAQ" })).toBeVisible();
+  });
+});
+
+test.describe("protected app routes", () => {
+  for (const path of ["/library", "/new", "/exports", "/settings", "/video/dQw4w9WgXcQ"]) {
+    test(`signed-out ${path} redirects to /login`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/login/);
+    });
+  }
+});
