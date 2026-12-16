@@ -3,7 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { PRO_PRICE_INR, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 type CheckoutResponse = { razorpay_payment_id: string; razorpay_subscription_id: string; razorpay_signature: string };
 type RazorpayOptions = {
@@ -34,6 +34,10 @@ function loadCheckout(): Promise<boolean> {
 }
 
 type Props = {
+  /** Razorpay (India, rupees) or Stripe (everywhere else, US dollars). */
+  provider: "razorpay" | "stripe";
+  /** Formatted monthly price, e.g. "₹299" or "$5". */
+  price: string;
   isPro: boolean;
   /** Pro was cancelled and runs until `periodEnd`. */
   cancelScheduled?: boolean;
@@ -41,7 +45,7 @@ type Props = {
   periodEnd?: string | null;
 };
 
-export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = null }: Props) {
+export function SubscribeButton({ provider, price, isPro, cancelScheduled = false, periodEnd = null }: Props) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "loading" | "activating">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +86,14 @@ export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = nu
     setNotice(null);
     setState("loading");
     try {
+      if (provider === "stripe") {
+        // Stripe hosts the payment page; the webhook switches Pro on once it is paid.
+        const res = await apiFetch("/api/stripe/checkout", { method: "POST" });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.url) throw new Error(json?.error?.message ?? "Couldn't start checkout.");
+        window.location.assign(json.url);
+        return;
+      }
       const res = await apiFetch("/api/razorpay/subscribe", { method: "POST" });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error?.message ?? "Couldn't start checkout.");
@@ -91,7 +103,7 @@ export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = nu
         key: json.keyId,
         subscription_id: json.subscriptionId,
         name: SITE_NAME,
-        description: `Pro plan — ₹${PRO_PRICE_INR}/month`,
+        description: `Pro plan — ${price}/month`,
         prefill: { email: json.email ?? undefined },
         theme: { color: "#7c3aed" },
         handler: (response) => void confirm(response),
@@ -103,7 +115,7 @@ export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = nu
     }
   }
 
-  if (isPro) return <ManageSubscription cancelScheduled={cancelScheduled} periodEnd={periodEnd} />;
+  if (isPro) return <ManageSubscription provider={provider} cancelScheduled={cancelScheduled} periodEnd={periodEnd} />;
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={start} disabled={state !== "idle"}>
@@ -115,7 +127,7 @@ export function SubscribeButton({ isPro, cancelScheduled = false, periodEnd = nu
   );
 }
 
-function ManageSubscription({ cancelScheduled, periodEnd }: { cancelScheduled: boolean; periodEnd: string | null }) {
+function ManageSubscription({ provider, cancelScheduled, periodEnd }: { provider: "razorpay" | "stripe"; cancelScheduled: boolean; periodEnd: string | null }) {
   const [state, setState] = useState<"idle" | "loading" | "cancelled">(cancelScheduled ? "cancelled" : "idle");
   const [error, setError] = useState<string | null>(null);
   const until = periodEnd ? `until ${periodEnd}` : "until the end of the period you paid for";
@@ -125,7 +137,7 @@ function ManageSubscription({ cancelScheduled, periodEnd }: { cancelScheduled: b
     setError(null);
     setState("loading");
     try {
-      const res = await apiFetch("/api/razorpay/cancel", { method: "POST" });
+      const res = await apiFetch(`/api/${provider}/cancel`, { method: "POST" });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error?.message ?? "Couldn't cancel. Please try again.");
       setState("cancelled");

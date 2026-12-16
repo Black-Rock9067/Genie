@@ -18,13 +18,13 @@ export default function Page() {
           <li>Usage data: which YouTube videos you process and when, used to apply usage limits and show your history.</li>
           <li>Content: transcripts of public YouTube videos you submit, the summaries/notes/posts generated from them, and your chat messages about a video.</li>
           {PAYMENTS_ENABLED && (
-            <li>Payment data: payments are handled by Razorpay. We never see or store your card or UPI details; we store only your Razorpay subscription and payment IDs, your plan, and its renewal or end date.</li>
+            <li>Payment data: payments are handled by Razorpay (India) or Stripe (everywhere else). We never see or store your card or UPI details; we store only your subscription, customer and payment IDs, your plan, and its renewal or end date.</li>
           )}
         </ul>
         <h2>How we use it</h2>
         <p>To provide the service, enforce {PAYMENTS_ENABLED ? "plan limits, process payments" : "usage limits"}, prevent abuse and improve reliability. We do not sell your data.</p>
         <h2>Service providers</h2>
-        <p>We use Supabase (authentication and database), Vercel (hosting), Google Gemini (AI text generation — transcript text and your chat messages are sent to it to produce answers), a transcript provider (receives the YouTube video link){PAYMENTS_ENABLED && ", and Razorpay (payments)"}. Each processes data only to provide its service.</p>
+        <p>We use Supabase (authentication and database), Vercel (hosting), Google Gemini (AI text generation — transcript text and your chat messages are sent to it to produce answers), a transcript provider (receives the YouTube video link){PAYMENTS_ENABLED && ", and Razorpay and Stripe (payments)"}. Each processes data only to provide its service.</p>
         <h2>Retention and deletion</h2>
         <p>We keep your data while your account is active. Email us to delete your account and associated data. Cached transcripts and generated outputs for public videos may be retained to avoid reprocessing.</p>
         <h2>Your rights</h2>

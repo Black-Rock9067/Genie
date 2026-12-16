@@ -21,6 +21,7 @@ def ts_number(file: str, name: str) -> int:
     "file,name,backend",
     [
         ("site.ts", "PRO_PRICE_INR", config.PRO_PRICE_INR),
+        ("site.ts", "PRO_PRICE_USD", config.PRO_PRICE_USD),
         ("limits.ts", "FREE_CREDITS", config.FREE_CREDITS),
         ("limits.ts", "PRO_MONTHLY_CREDITS", config.PRO_MONTHLY_CREDITS),
         ("limits.ts", "CREDIT_MINUTES", config.SECONDS_PER_CREDIT // 60),
