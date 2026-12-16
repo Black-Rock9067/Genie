@@ -2,7 +2,7 @@
 import { Linkedin } from "@/components/icons";
 import { useCallback, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ExternalLink, FileText, MessageSquare, Play, PenLine, ScrollText, Library, BookOpen } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, FileText, MessageSquare, Play, PenLine, Image as ImageIcon, ScrollText, Library, BookOpen } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { OutputPanel } from "@/components/output-panel";
@@ -27,6 +27,7 @@ const TABS = [
   { id: "notes", label: "Study notes", icon: BookOpen },
   { id: "post", label: "LinkedIn", icon: Linkedin },
   { id: "blog", label: "Blog post", icon: PenLine },
+  { id: "image", label: "Image post", icon: ImageIcon },
   { id: "transcript", label: "Transcript", icon: ScrollText },
   { id: "chat", label: "AI chat", icon: MessageSquare },
 ] as const;

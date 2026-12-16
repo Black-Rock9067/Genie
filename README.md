@@ -1,6 +1,6 @@
 # Genie
 
-Paste a YouTube link → summary, notes, LinkedIn/blog post, and a chat with the video.
+Paste a YouTube link → summary, notes, LinkedIn/blog post, an AI-generated image post, and a chat with the video.
 Free: 2 videos once per user (≤ 15 min). Pro: ₹299/month via Razorpay, 40 credits (1 credit = 15 min, videos ≤ 60 min).
 
 Stack: Next.js 15 (App Router, UI) · TypeScript · Tailwind · **Python FastAPI API (`backend/`)** · Supabase (auth + Postgres + RLS) · Google Gemini · Supadata transcripts · Razorpay Subscriptions · Vercel.
@@ -41,7 +41,7 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
 ## Launch checklist (step 2 + 7 + 8)
-1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0005`). `0004_payments.sql` and `0005_blog_output.sql` (adds the Blog output type) must run before the backend that uses them is deployed.
+1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0006`). `0004_payments.sql` and `0005_blog_output.sql` (Blog output type) and `0006_image_output.sql` (Image post type + public `post-images` storage bucket) must run before the backend that uses them is deployed.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
    - Auth → URL configuration: Site URL = your domain; add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
    - Backend env: URL + service-role key. Frontend env: URL + anon key.

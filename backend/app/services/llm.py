@@ -1,3 +1,5 @@
+import base64
+import json
 import logging
 import os
 from typing import Literal
@@ -16,7 +18,7 @@ URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 SINGLE_PASS_CHARS = 200_000
 CHUNK_CHARS = 100_000
 
-OutputType = Literal["summary", "notes", "post", "blog"]
+OutputType = Literal["summary", "notes", "post", "blog", "image"]
 
 
 def complete(messages: list[dict], max_tokens: int = 1500) -> str:
@@ -115,3 +117,65 @@ def generate_output(kind: OutputType, title: str, transcript: str) -> str:
         ],
         700 if kind == "post" else 1500,
     )
+
+
+# ---- Image post: a caption plus a generated picture -------------------------------------------------
+
+IMAGE_MODEL = "gemini-nano-banana-2.1"  # override with the GEMINI_IMAGE_MODEL env var
+IMAGE_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+IMAGE_BRIEF = (
+    "You design social media image posts based on a YouTube video. Reply with ONLY a JSON object with two keys: "
+    '"caption" (an engaging social post caption, max 80 words, plain text, 3-4 hashtags at the end) and '
+    '"image_prompt" (one detailed paragraph describing a striking square illustration or poster that captures the '
+    "video's main idea: subject, style, colours, composition. The image must not contain any text, letters or logos). "
+    "Use only information from the transcript; never invent facts."
+)
+
+
+def make_image_brief(title: str, transcript: str) -> tuple[str, str]:
+    """(caption, image_prompt) for the video."""
+    raw = complete(
+        [
+            {"role": "system", "content": IMAGE_BRIEF},
+            {"role": "user", "content": f"Video title: {title}\n\nTranscript:\n{_condense(transcript)}"},
+        ],
+        700,
+    )
+    try:
+        data = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
+        caption, prompt = str(data["caption"]).strip(), str(data["image_prompt"]).strip()
+        if not caption or not prompt:
+            raise ValueError("empty field")
+    except (ValueError, KeyError):
+        log.exception("Bad image brief from the model")
+        raise ApiError("UPSTREAM", "The AI service returned something unexpected. Please try again.", 502)
+    return caption, prompt
+
+
+def render_image(prompt: str) -> tuple[bytes, str]:
+    """Generate one picture with Gemini. Returns (image bytes, mime type)."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise ApiError("UPSTREAM", "The AI service is not configured.", 503)
+    model = os.environ.get("GEMINI_IMAGE_MODEL") or IMAGE_MODEL
+    try:
+        r = httpx.post(
+            IMAGE_URL.format(model=model),
+            headers={"x-goog-api-key": key},
+            json={
+                "contents": [{"parts": [{"text": f"{prompt}\n\nSquare 1:1 composition. No text or lettering."}]}],
+                "generationConfig": {"responseModalities": ["IMAGE"]},
+            },
+            timeout=120,
+        )
+        r.raise_for_status()
+        for cand in r.json().get("candidates") or []:
+            for part in (cand.get("content") or {}).get("parts") or []:
+                blob = part.get("inlineData") or part.get("inline_data")
+                if blob and blob.get("data"):
+                    return base64.b64decode(blob["data"]), blob.get("mimeType") or blob.get("mime_type") or "image/png"
+        raise RuntimeError("no image in response")
+    except Exception:
+        log.exception("Gemini image error")
+        raise ApiError("UPSTREAM", "The image service is busy or unavailable. Please try again in a moment.", 502)

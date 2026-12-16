@@ -1,6 +1,8 @@
 """POST /api/process and POST /api/generate."""
 
+import json
 import math
+import uuid
 
 from fastapi import APIRouter
 
@@ -9,7 +11,7 @@ from app.core.db import admin, get_profile, maybe_one, require_processed
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
 from app.schemas import GenerateBody, ProcessBody, SaveOutputBody
-from app.services.llm import generate_output
+from app.services.llm import generate_output, make_image_brief, render_image
 from app.services.transcript import fetch_transcript
 from app.services.youtube import parse_video_id
 
@@ -100,7 +102,10 @@ def generate(body: GenerateBody, user: CurrentUser):
     if not video:
         raise ApiError("NOT_FOUND", "Video not found.", 404)
 
-    content = generate_output(body.type, video["title"], video["transcript"])
+    if body.type == "image":
+        content = _generate_image_post(body.videoId, video["title"], video["transcript"])
+    else:
+        content = generate_output(body.type, video["title"], video["transcript"])
     db.table("outputs").upsert(
         {"video_id": body.videoId, "type": body.type, "content": content},
         on_conflict="video_id,type",
@@ -109,12 +114,44 @@ def generate(body: GenerateBody, user: CurrentUser):
     return {"type": body.type, "content": content, "cached": False}
 
 
+IMAGE_BUCKET = "post-images"
+
+
+def _generate_image_post(video_id: str, title: str, transcript: str) -> str:
+    """Writes a caption, draws the picture, stores it, and returns the output as JSON text."""
+    caption, prompt = make_image_brief(title, transcript)
+    data, mime = render_image(prompt)
+    ext = "jpg" if "jpeg" in mime else "webp" if "webp" in mime else "png"
+    path = f"{video_id}/{uuid.uuid4().hex}.{ext}"
+    bucket = admin().storage.from_(IMAGE_BUCKET)
+    try:
+        bucket.upload(path, data, {"content-type": mime})
+    except Exception:
+        raise ApiError("UPSTREAM", "Could not save the generated image. Please try again.", 502)
+    return json.dumps({"image_url": bucket.get_public_url(path), "caption": caption})
+
+
 @router.post("/output/save")
 def save_output(body: SaveOutputBody, user: CurrentUser):
     """Store the user's edited version of a generated output."""
     require_processed(user.id, body.videoId)
-    admin().table("outputs").upsert(
-        {"video_id": body.videoId, "type": body.type, "content": body.content.strip()},
+    db = admin()
+    content = body.content.strip()
+    if body.type == "image":
+        # Only the caption is editable; the picture stays the one we generated.
+        row = maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", "image"))
+        if not row:
+            raise ApiError("NOT_FOUND", "Generate the image post first.", 404)
+        try:
+            caption = str(json.loads(content)["caption"]).strip()
+            current = json.loads(row["content"])
+        except (ValueError, KeyError, TypeError):
+            raise ApiError("BAD_REQUEST", "Invalid image post.", 400)
+        if not caption:
+            raise ApiError("BAD_REQUEST", "The caption can't be empty.", 400)
+        content = json.dumps({**current, "caption": caption})
+    db.table("outputs").upsert(
+        {"video_id": body.videoId, "type": body.type, "content": content},
         on_conflict="video_id,type",
     ).execute()
-    return {"type": body.type, "content": body.content.strip()}
+    return {"type": body.type, "content": content}
