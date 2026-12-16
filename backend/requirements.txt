@@ -1,6 +1,7 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-pydantic>=2.8
-supabase>=2.10
-httpx>=0.27
-python-dotenv>=1.0
+# Upper bounds keep a fresh deploy from pulling a breaking major release.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.8,<3
+supabase>=2.10,<3
+httpx>=0.27,<0.29
+python-dotenv>=1.0,<2
