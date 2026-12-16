@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "@/lib/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Check, Copy, Download, FileText, Pencil, Printer, RefreshCw, Save, X } from "lucide-react";
+import { AlertCircle, Check, Copy, Download, FileText, ImageDown, Pencil, Printer, RefreshCw, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,14 +9,27 @@ import { Menu } from "@/components/ui/menu";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { FormattedText } from "@/components/formatted-text";
-import { download, OUTPUT_LABELS, slug, type OutputType } from "@/lib/export";
+import { download, OUTPUT_LABELS, parseImagePost, slug, type OutputType } from "@/lib/export";
 
 const HINTS: Record<OutputType, string> = {
   summary: "Your genie is writing the summary…",
   notes: "Your genie is organising study notes…",
   post: "Your genie is drafting a LinkedIn post…",
   blog: "Your genie is drafting a blog post…",
+  image: "Your genie is painting an image post — this can take up to a minute…",
 };
+
+async function downloadImage(url: string) {
+  const blob = await (await fetch(url)).blob();
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = "genie-image-post.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
 
 export function OutputPanel({
   videoId, title, type, content, onContent,
@@ -75,14 +88,14 @@ export function OutputPanel({
   }, [content, generate]);
 
   async function save() {
-    const text = draft.trim();
-    if (!text) { toast.error("Content can't be empty."); return; }
+    const edited = draft.trim();
+    if (!edited) { toast.error("Content can't be empty."); return; }
     setSaving(true);
     try {
       const res = await apiFetch("/api/output/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ videoId, type, content: text }),
+        body: JSON.stringify({ videoId, type, content: type === "image" ? JSON.stringify({ caption: edited }) : edited }),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) toast.error(json?.error?.message ?? "Could not save your changes.");
@@ -99,9 +112,9 @@ export function OutputPanel({
   }
 
   async function copy() {
-    if (!content) return;
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(content);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       toast.success("Copied to clipboard.");
       setTimeout(() => setCopied(false), 1500);
@@ -111,6 +124,8 @@ export function OutputPanel({
   }
 
   const label = OUTPUT_LABELS[type];
+  const imagePost = type === "image" && content ? parseImagePost(content) : null;
+  const text = imagePost ? imagePost.caption : content;
 
   if (content === null) {
     if (error)
@@ -146,24 +161,29 @@ export function OutputPanel({
                 triggerClassName="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 trigger={<><Download className="size-4" aria-hidden /> Export</>}
                 items={[
-                  { label: "Markdown (.md)", icon: <FileText />, onSelect: () => { download(`${slug(title)}-${type}.md`, `# ${title}\n\n## ${label}\n\n${content}\n`); toast.success("Markdown file downloaded."); } },
-                  { label: "Plain text (.txt)", icon: <FileText />, onSelect: () => { download(`${slug(title)}-${type}.txt`, content, "text/plain"); toast.success("Text file downloaded."); } },
+                  ...(imagePost ? [{ label: "Image (.png)", icon: <ImageDown />, onSelect: () => void downloadImage(imagePost.image_url) }] : []),
+                  { label: "Markdown (.md)", icon: <FileText />, onSelect: () => { download(`${slug(title)}-${type}.md`, `# ${title}\n\n## ${label}\n\n${imagePost ? `![Image post](${imagePost.image_url})\n\n${text}` : content}\n`); toast.success("Markdown file downloaded."); } },
+                  { label: "Plain text (.txt)", icon: <FileText />, onSelect: () => { download(`${slug(title)}-${type}.txt`, text ?? "", "text/plain"); toast.success("Text file downloaded."); } },
                   { label: "PDF (print)", icon: <Printer />, onSelect: () => window.print() },
                 ]}
               />
               <Button variant="outline" size="sm" onClick={() => setConfirm(true)} loading={loading} disabled={loading}>{!loading && <RefreshCw />} Regenerate</Button>
-              <Button size="sm" onClick={() => { setDraft(content); setEditing(true); }}><Pencil /> Edit</Button>
+              <Button size="sm" onClick={() => { setDraft(text ?? ""); setEditing(true); }}><Pencil /> Edit</Button>
             </>
           )}
         </div>
       </div>
 
       {editing ? (
-        <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} className="min-h-[360px] font-[inherit]" aria-label={`Edit ${label}`} autoFocus />
+        <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} className="min-h-[360px] font-[inherit]" aria-label={type === "image" ? "Edit caption" : `Edit ${label}`} autoFocus />
       ) : (
         <article className="print-area rounded-xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-7">
           <h1 className="mb-4 hidden text-xl font-bold print:block">{title} — {label}</h1>
-          <FormattedText text={content} />
+          {imagePost && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imagePost.image_url} alt={`Generated image for ${title}`} className="mb-5 aspect-square w-full max-w-md rounded-xl border object-cover" />
+          )}
+          <FormattedText text={text ?? ""} />
         </article>
       )}
       {error && !editing && <p role="alert" className="text-sm text-destructive">{error}</p>}

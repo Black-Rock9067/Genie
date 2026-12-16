@@ -1,7 +1,19 @@
 import { createClient } from "@/lib/supabase/client";
 
-export const OUTPUT_LABELS = { summary: "Summary", notes: "Study notes", post: "LinkedIn post", blog: "Blog post" } as const;
+export const OUTPUT_LABELS = { summary: "Summary", notes: "Study notes", post: "LinkedIn post", blog: "Blog post", image: "Image post" } as const;
 export type OutputType = keyof typeof OUTPUT_LABELS;
+
+export type ImagePost = { image_url: string; caption: string };
+
+/** Image-post outputs are stored as JSON text: { image_url, caption }. */
+export function parseImagePost(content: string): ImagePost | null {
+  try {
+    const v = JSON.parse(content);
+    return typeof v?.image_url === "string" && typeof v?.caption === "string" ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 export function download(filename: string, text: string, mime = "text/markdown") {
   const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
@@ -27,7 +39,9 @@ export async function buildVideoMarkdown(videoId: string, title: string): Promis
   const parts = [`# ${title}`, `Source: https://www.youtube.com/watch?v=${videoId}`];
   for (const t of Object.keys(OUTPUT_LABELS) as OutputType[]) {
     const body = byType.get(t);
-    if (body) parts.push(`## ${OUTPUT_LABELS[t]}\n\n${body}`);
+    if (!body) continue;
+    const img = t === "image" ? parseImagePost(body) : null;
+    parts.push(`## ${OUTPUT_LABELS[t]}\n\n${img ? `![Image post](${img.image_url})\n\n${img.caption}` : body}`);
   }
   return parts.join("\n\n") + "\n";
 }

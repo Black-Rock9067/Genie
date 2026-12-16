@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/plan";
 
-export type OutputKind = "summary" | "notes" | "post" | "blog";
+export type OutputKind = "summary" | "notes" | "post" | "blog" | "image";
 
 export type LibraryItem = {
   videoId: string;
