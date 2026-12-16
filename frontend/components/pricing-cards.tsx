@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
-import { PAYMENTS_ENABLED, PRO_PRICE_INR } from "@/lib/site";
+import { PAYMENTS_ENABLED } from "@/lib/site";
 import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
@@ -24,11 +24,11 @@ function Plan({ name, tagline, price, per, features, cta, highlight }: { name: s
   );
 }
 
-export function PricingCards({ freeCta, proCta }: { freeCta: ReactNode; proCta: ReactNode }) {
+export function PricingCards({ freeCta, proCta, proPrice, symbol }: { freeCta: ReactNode; proCta: ReactNode; proPrice: string; symbol: string }) {
   return (
     <div className={PAYMENTS_ENABLED ? "grid gap-5 md:grid-cols-2" : "mx-auto grid max-w-sm gap-4"}>
-      <Plan name="Free" tagline="Try Genie with the essentials." price="₹0" per="/month" features={FREE} cta={freeCta} />
-      {PAYMENTS_ENABLED && <Plan name="Pro" tagline="For serious learners, creators and professionals." price={`₹${PRO_PRICE_INR}`} per="/month" features={PRO} cta={proCta} highlight />}
+      <Plan name="Free" tagline="Try Genie with the essentials." price={`${symbol}0`} per="/month" features={FREE} cta={freeCta} />
+      {PAYMENTS_ENABLED && <Plan name="Pro" tagline="For serious learners, creators and professionals." price={proPrice} per="/month" features={PRO} cta={proCta} highlight />}
     </div>
   );
 }

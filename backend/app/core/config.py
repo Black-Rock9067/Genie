@@ -15,6 +15,7 @@ except ImportError:
 # tests/test_pricing_parity.py fails if the two sides drift apart.
 FREE_CREDITS = 2
 PRO_PRICE_INR = 299
+PRO_PRICE_USD = 5  # outside India, billed through Stripe
 PRO_MONTHLY_CREDITS = 40
 SECONDS_PER_CREDIT = 15 * 60
 FREE_MAX_VIDEO_SECONDS = 15 * 60

@@ -41,7 +41,7 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
 ## Launch checklist (step 2 + 7 + 8)
-1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0006`). `0004_payments.sql` and `0005_blog_output.sql` (Blog output type) and `0006_image_output.sql` (Image post type + public `post-images` storage bucket) must run before the backend that uses them is deployed.
+1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0007`). `0004_payments.sql` and `0005_blog_output.sql` (Blog output type) and `0006_image_output.sql` (Image post type + public `post-images` storage bucket) must run before the backend that uses them is deployed.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
    - Auth → URL configuration: Site URL = your domain; add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
    - Backend env: URL + service-role key. Frontend env: URL + anon key.
@@ -55,6 +55,14 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 5. **Vercel**: see "Deploy" above; use the Pro plan once payments are live and connect your domain.
 6. **Turn paid plans on** only when you're ready to charge: set `PAYMENTS_ENABLED=true` on the backend **and** `NEXT_PUBLIC_PAYMENTS_ENABLED=true` on the frontend, then redeploy both. With either off, nobody can start a checkout; existing subscribers can still cancel.
 7. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
+
+## Global billing (Stripe, outside India)
+India pays ₹299 through Razorpay; everyone else pays **US$5/month through Stripe**, chosen by the visitor's country (Vercel's `x-vercel-ip-country`). Until you switch Stripe on, everyone keeps the ₹ flow.
+1. Run `backend/supabase/migrations/0007_stripe.sql` (Stripe columns + `grant_credits_stripe`) before deploying the backend.
+2. Stripe dashboard: create a Product with a **monthly US$5.00** recurring Price → `STRIPE_PRICE_ID`; API secret key → `STRIPE_SECRET_KEY` (use test mode first).
+3. Webhook endpoint `https://<domain>/api/stripe/webhook`, events `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted` → signing secret = `STRIPE_WEBHOOK_SECRET`.
+4. Backend env: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` (your public domain). Frontend env: `NEXT_PUBLIC_STRIPE_ENABLED=true`. Redeploy both. `PAYMENTS_ENABLED` must also be on.
+5. Test with Stripe test card 4242 4242 4242 4242: pay → 40 credits → cancel. The API refuses checkout unless the price is exactly US$5 / monthly (`PRO_PRICE_USD`).
 
 ## Payments (how it works)
 - `POST /api/razorpay/subscribe` starts (or reuses) the user's Razorpay subscription; only the public key id reaches the browser.

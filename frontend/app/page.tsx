@@ -4,6 +4,7 @@ import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
 import { PAYMENTS_ENABLED } from "@/lib/site";
 import { PricingCards } from "@/components/pricing-cards";
+import { getBilling } from "@/lib/region";
 import { FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES } from "@/lib/limits";
 import { HeroPreview } from "@/components/hero-preview";
 import { HeroForm } from "@/components/hero-form";
@@ -37,6 +38,7 @@ const FAQ = [
 
 export default async function Home() {
   const user = await getOptionalUser();
+  const region = await getBilling();
   const signedIn = !!user;
   const cta = signedIn ? "/dashboard" : "/login";
   return (
@@ -127,6 +129,8 @@ export default async function Home() {
           <SectionHead eyebrow="Pricing" title="Simple, transparent pricing" text="Start for free and upgrade when you need more." />
           <div className="mt-10">
             <PricingCards
+              proPrice={region.price}
+              symbol={region.symbol}
               freeCta={<Button asChild variant="outline" size="lg" className="w-full"><Link href={cta}>Get started free</Link></Button>}
               proCta={<Button asChild size="lg" className="w-full"><Link href={signedIn ? "/pricing" : "/login?next=/pricing"}>Upgrade to Pro <ArrowRight /></Link></Button>}
             />

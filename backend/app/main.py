@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.core import config  # noqa: F401  (loads env before anything reads it)
 from app.core.errors import ApiError
-from app.routers import billing, chat, health, videos
+from app.routers import billing, chat, health, stripe_billing, videos
 
 log = logging.getLogger("api")
 
@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
         log.exception("Unhandled API error", exc_info=e)
         return _error("SERVER", "Something went wrong on our side. Please try again.", 500)
 
-    for r in (health.router, videos.router, chat.router, billing.router):
+    for r in (health.router, videos.router, chat.router, billing.router, stripe_billing.router):
         app.include_router(r, prefix="/api")
     return app
 
