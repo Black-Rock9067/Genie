@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Briefcase, Check, ChevronDown, GraduationCap, Link2, Lock, Sparkles, Video as VideoIcon, WandSparkles, Wand2 } from "lucide-react";
 import { getOptionalUser } from "@/lib/current-user";
 import { LoginForm } from "@/components/login-form";
-import { PAYMENTS_ENABLED } from "@/lib/site";
+import { PAYMENTS_ENABLED, SITE_NAME, SITE_URL } from "@/lib/site";
 import { PricingCards } from "@/components/pricing-cards";
 import { getBilling } from "@/lib/region";
 import { FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES } from "@/lib/limits";
@@ -14,6 +14,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
+
+// Only the home page points search engines at the site root; other pages keep their own address.
+export const metadata = { alternates: { canonical: "/" } };
 
 const STEPS = [
   { icon: Link2, title: "Paste the link", text: "Add any public YouTube video with captions." },
@@ -36,6 +39,18 @@ const FAQ = [
   ["Is my data safe and private?", "Your library and conversations are only visible to your account, and we only process the video links you submit. Contact us any time to ask for your data to be deleted."],
 ];
 
+// Structured data so search engines can show Genie as a free web app.
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  applicationCategory: "ProductivityApplication",
+  operatingSystem: "Web",
+  description: "Paste a YouTube link and get a summary, study notes, a LinkedIn/blog post and a chat with the video.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+};
+
 export default async function Home() {
   const user = await getOptionalUser();
   const region = await getBilling();
@@ -43,6 +58,7 @@ export default async function Home() {
   const cta = signedIn ? "/dashboard" : "/login";
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       <SiteHeader signedIn={signedIn} />
       <main>
         {/* Hero */}
