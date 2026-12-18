@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME} — YouTube videos to notes, posts and chat`, template: `%s · ${SITE_NAME}` },
   description,
+  applicationName: SITE_NAME,
   openGraph: { title: SITE_NAME, description, siteName: SITE_NAME, type: "website" },
   twitter: { card: "summary_large_image", title: SITE_NAME, description },
 };
