@@ -10,6 +10,8 @@ import { ChatPanel } from "@/components/chat-panel";
 import { TranscriptPanel } from "@/components/transcript-panel";
 import { VideoThumb } from "@/components/video-thumb";
 import { clock } from "@/lib/format";
+import { saveConsent, useConsent } from "@/lib/consent";
+import { Button } from "@/components/ui/button";
 import { OUTPUT_LABELS, type OutputType } from "@/lib/export";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -37,6 +39,8 @@ export function VideoWorkspace({ videoId, title, durationSeconds, initialOutputs
   const [outputs, setOutputs] = useState<Partial<Record<OutputType, string>>>(initialOutputs);
   const [tab, setTab] = useState(TABS.some((t) => t.id === initialTab) ? initialTab : "summary");
   const [playing, setPlaying] = useState(false);
+  const [askPlayer, setAskPlayer] = useState(false);
+  const consent = useConsent();
   const setOutput = useCallback((type: OutputType, value: string) => setOutputs((o) => ({ ...o, [type]: value })), []);
   const ready = OUTPUT_TYPES.filter((t) => outputs[t]).length;
 
@@ -69,8 +73,17 @@ export function VideoWorkspace({ videoId, title, durationSeconds, initialOutputs
                   allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
                   allowFullScreen
                 />
+              ) : askPlayer && !consent?.media ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-card p-4 text-center">
+                  <p className="text-sm font-medium">Play the video inside Genie?</p>
+                  <p className="max-w-xs text-xs text-muted-foreground">This loads YouTube&apos;s player, which may receive your IP address and set its own cookies. Or watch it on YouTube instead.</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button size="sm" onClick={() => { saveConsent({ preferences: consent?.preferences ?? false, media: true }); setPlaying(true); }}>Load player</Button>
+                    <Button size="sm" variant="outline" asChild><a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noreferrer">Watch on YouTube</a></Button>
+                  </div>
+                </div>
               ) : (
-                <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0" aria-label={`Play video: ${title}`}>
+                <button type="button" onClick={() => (consent?.media ? setPlaying(true) : setAskPlayer(true))} className="group absolute inset-0" aria-label={`Play video: ${title}`}>
                   <VideoThumb videoId={videoId} className="size-full" />
                   <span className="absolute left-1/2 top-1/2 z-10 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-primary shadow-lg transition-transform group-hover:scale-110 group-active:scale-95">
                     <Play className="ml-0.5 size-6 fill-current" />

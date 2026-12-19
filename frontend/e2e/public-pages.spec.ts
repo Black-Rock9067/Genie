@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 
+// These specs are about the pages themselves, so start with the cookie choice already made.
+// The banner has its own spec (cookies.spec.ts).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("genie.consent", JSON.stringify({ preferences: false, media: false, decidedAt: "2026-12-19T00:00:00.000Z", version: 1 })));
+});
+
 test.describe("landing page", () => {
   test("shows the headline and the free-tier badge", async ({ page }) => {
     await page.goto("/");
@@ -25,7 +31,7 @@ test.describe("pricing page", () => {
 });
 
 test.describe("legal pages", () => {
-  for (const path of ["/terms", "/privacy", "/refund"]) {
+  for (const path of ["/terms", "/privacy", "/refund", "/cookies"]) {
     test(`${path} renders a heading`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
