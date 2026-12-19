@@ -33,7 +33,7 @@ const FAQ = [
   ["What types of videos work best?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? `${FREE_MAX_MINUTES} minutes on Free and ${MAX_VIDEO_MINUTES} minutes on Pro` : `${FREE_MAX_MINUTES} minutes`}.`],
   ["What do I get for free?", `${FREE_CREDITS} videos, once, when you sign up. Re-opening a video you already processed never costs anything.`],
   ...(PAYMENTS_ENABLED ? [["Can I upgrade or cancel anytime?", "Yes. Upgrade from the pricing page and cancel whenever you like. See the refund policy for details."]] : []),
-  ["Is my data safe and private?", "Your library and conversations are only visible to your account, and we only process the video links you submit. Contact us any time to ask for your data to be deleted."],
+  ["Is my data safe and private?", "Your library and conversations are only visible to your account, and we only process the video links you submit. We run no analytics or ad tracking and never sell data. You can ask us to delete your account and data at any time. See the Privacy and Cookie policies in the footer."],
 ];
 
 export default async function Home() {
@@ -50,7 +50,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-24 lg:pt-20">
             <div className="flex min-w-0 flex-col items-start gap-6">
               <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3.5 py-1.5 text-xs font-semibold text-accent-foreground shadow-xs">
-                <Sparkles className="size-3.5 text-primary" aria-hidden /> 2 videos free
+                <Sparkles className="size-3.5 text-primary" aria-hidden /> {FREE_CREDITS} videos free
                 <span className="hidden text-muted-foreground sm:inline">· YouTube to knowledge, powered by AI</span>
               </p>
               <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
@@ -118,7 +118,7 @@ export default async function Home() {
             <div className="md:border-l md:pl-8">
               <h2 className="flex items-center gap-2.5 text-xl font-semibold"><Lock className="size-5 text-primary" aria-hidden /> Your data stays yours</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
-                {["We only process the video links you submit.", "Your library and conversations are visible only to your account.", "Ask us any time to delete your data."].map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden />{t}</li>)}
+                {["We only process the video links you submit.", "Your library and conversations are visible only to your account.", "No ad tracking, and we never sell your data.", "Ask us any time to delete your account and data."].map((t) => <li key={t} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={3} aria-hidden />{t}</li>)}
               </ul>
             </div>
           </div>
@@ -132,7 +132,7 @@ export default async function Home() {
               proPrice={region.price}
               symbol={region.symbol}
               freeCta={<Button asChild variant="outline" size="lg" className="w-full"><Link href={cta}>Get started free</Link></Button>}
-              proCta={<Button asChild size="lg" className="w-full"><Link href={signedIn ? "/pricing" : "/login?next=/pricing"}>Upgrade to Pro <ArrowRight /></Link></Button>}
+              proCta={<Button asChild size="lg" className="w-full"><Link href={signedIn ? "/pricing" : "/login?next=/pricing"}>See Pro details <ArrowRight /></Link></Button>}
             />
           </div>
         </section>

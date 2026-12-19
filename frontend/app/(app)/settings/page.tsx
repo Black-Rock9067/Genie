@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SignOutButton } from "@/components/sign-out-button";
+import { CookieSettingsButton } from "@/components/cookie-settings-button";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -65,6 +66,17 @@ export default async function SettingsPage() {
           <Link href="/privacy" className="hover:underline">Privacy</Link>
           <Link href="/terms" className="hover:underline">Terms</Link>
           <Link href="/refund" className="hover:underline">Refunds</Link>
+          <Link href="/cookies" className="hover:underline">Cookies</Link>
+          <CookieSettingsButton className="hover:underline" />
+        </div>
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="mb-1 font-semibold">Your data</h2>
+        <p className="mb-4 text-sm text-muted-foreground">You can ask for a copy of your data or for your account and all its content to be deleted. We reply within 30 days.</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-primary">
+          <a className="hover:underline" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Delete my Genie account")}&body=${encodeURIComponent(`Please delete my account (${user.email ?? "my account"}) and all associated data.`)}`}>Request account deletion</a>
+          <a className="hover:underline" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Export my Genie data")}`}>Request a copy of my data</a>
         </div>
       </Card>
 

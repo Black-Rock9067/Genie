@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BUSINESS_NAME, SUPPORT_EMAIL } from "@/lib/site";
+import { CookieSettingsButton } from "@/components/cookie-settings-button";
 
 export function SiteFooter() {
   return (
@@ -15,6 +16,8 @@ export function SiteFooter() {
           <Link className="hover:text-foreground" href="/privacy">Privacy</Link>
           <Link className="hover:text-foreground" href="/terms">Terms</Link>
           <Link className="hover:text-foreground" href="/refund">Refunds</Link>
+          <Link className="hover:text-foreground" href="/cookies">Cookies</Link>
+          <CookieSettingsButton className="hover:text-foreground" />
         </nav>
       </div>
     </footer>

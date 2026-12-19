@@ -1,6 +1,7 @@
 "use client";
 import { apiFetch } from "@/lib/api-client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { SITE_NAME } from "@/lib/site";
@@ -119,8 +120,9 @@ export function SubscribeButton({ provider, price, isPro, cancelScheduled = fals
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={start} disabled={state !== "idle"}>
-        {state === "loading" ? "Starting…" : state === "activating" ? "Activating Pro…" : "Upgrade to Pro"}
+        {state === "loading" ? "Starting…" : state === "activating" ? "Activating Pro…" : `Subscribe for ${price}/month`}
       </Button>
+      <p className="text-center text-xs text-muted-foreground">Renews monthly until you cancel. See the <Link className="underline" href="/refund">cancellation &amp; refund policy</Link>.</p>
       {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

@@ -13,6 +13,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
 import { PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { useConsent } from "@/lib/consent";
 
 export type ShellNotification = { id: string; title: string; body: string; href?: string; tone: "info" | "warning" };
 export type ShellProps = {
@@ -274,12 +275,15 @@ function Shell(props: ShellProps) {
   const closeSearch = useCallback(() => setSearch(false), []);
   const drawerRef = useRef<HTMLDivElement>(null);
 
+  // The collapsed-sidebar choice is only remembered on this device if the visitor allowed "Preferences".
+  const canRemember = useConsent()?.preferences === true;
   useEffect(() => {
+    if (!canRemember) return;
     try { setCollapsed(localStorage.getItem("genie.sidebar") === "collapsed"); } catch { /* storage blocked */ }
-  }, []);
+  }, [canRemember]);
   const toggle = () => {
     setCollapsed((c) => {
-      try { localStorage.setItem("genie.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ }
+      if (canRemember) { try { localStorage.setItem("genie.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ } }
       return !c;
     });
   };
