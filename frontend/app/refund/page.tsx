@@ -1,5 +1,5 @@
 import { LegalPage } from "@/components/legal-page";
-import { SITE_NAME, PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_NAME, PAYMENTS_ENABLED, STRIPE_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata = { title: "Cancellation & Refund Policy", description: "How to cancel Genie Pro and when you can get a refund." };
 
@@ -24,7 +24,7 @@ export default function Page() {
           </ul>
 
           <h2>How refunds are paid</h2>
-          <p>Approved refunds go back to the original payment method through the provider that took the payment (Razorpay in India, Stripe elsewhere). We start the refund within 3 business days of approving it; your bank may take another 5–10 business days to show it. We do not charge for refunds.</p>
+          <p>Approved refunds go back to the original payment method {STRIPE_ENABLED ? "through the provider that took the payment (Razorpay in India, Stripe elsewhere)" : "through Razorpay"}. We start the refund within 3 business days of approving it; your bank may take another 5–10 business days to show it. We do not charge for refunds.</p>
 
           <h2>How to ask</h2>
           <p>Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> from your account email with the payment date. We reply within 2 business days. This policy does not reduce any rights you have under consumer law where you live.</p>

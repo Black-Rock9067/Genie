@@ -1,6 +1,6 @@
 import { LegalPage } from "@/components/legal-page";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
-import { SITE_NAME, PAYMENTS_ENABLED } from "@/lib/site";
+import { SITE_NAME, PAYMENTS_ENABLED, STRIPE_ENABLED } from "@/lib/site";
 
 export const metadata = { title: "Privacy Policy", description: "What Genie collects, why, who it is shared with and how to delete it." };
 
@@ -15,7 +15,7 @@ export default function Page() {
         <li><strong>Your activity in the product:</strong> which YouTube videos you process and when (to apply usage limits and show your library), and your chat messages about a video.</li>
         <li><strong>Generated content:</strong> the transcript of each public video you submit and the summaries, notes, posts and images generated from it.</li>
         {PAYMENTS_ENABLED && (
-          <li><strong>Billing:</strong> payments are taken by Razorpay (India) or Stripe (everywhere else). We never see or store your card or UPI details. We keep only your plan, the provider&apos;s customer, subscription and payment IDs, and your renewal or end date.</li>
+          <li><strong>Billing:</strong> payments are taken by {STRIPE_ENABLED ? "Razorpay (India) or Stripe (everywhere else)" : "Razorpay"}. We never see or store your card or UPI details. We keep only your plan, the provider&apos;s customer, subscription and payment IDs, and your renewal or end date.</li>
         )}
         <li><strong>Technical data:</strong> like any website, our hosting provider sees your IP address and browser type in short-lived server logs, used for security and reliability. We do not build profiles from them.</li>
       </ul>
@@ -43,7 +43,7 @@ export default function Page() {
           <tr><td>Google (Sign-in)</td><td>Optional &ldquo;Continue with Google&rdquo;</td><td>Email, name, profile picture; Google sees that you signed in</td></tr>
           <tr><td>Google (Gemini API)</td><td>AI text and image generation</td><td>Video transcript text and your chat messages</td></tr>
           <tr><td>Supadata</td><td>Fetching video transcripts</td><td>The public YouTube video link you submit</td></tr>
-          {PAYMENTS_ENABLED && <tr><td>Razorpay / Stripe</td><td>Payments and invoices</td><td>Payment details you enter on their page; your email and plan</td></tr>}
+          {PAYMENTS_ENABLED && <tr><td>{STRIPE_ENABLED ? "Razorpay / Stripe" : "Razorpay"}</td><td>Payments and invoices</td><td>Payment details you enter on their page; your email and plan</td></tr>}
           <tr><td>YouTube (Google)</td><td>Video thumbnails; the player if you allow it</td><td>Your IP address and browser details when an image or player loads</td></tr>
         </tbody>
       </table>

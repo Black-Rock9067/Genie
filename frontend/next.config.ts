@@ -7,18 +7,6 @@ const BACKEND_URL = process.env.BACKEND_URL || (process.env.NODE_ENV === "produc
 const nextConfig: NextConfig = {
   // AI generation can take longer than the proxy's 30 second default.
   experimental: { proxyTimeout: 180_000 },
-  async headers() {
-    return [{
-      source: "/:path*",
-      headers: [
-        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "X-Frame-Options", value: "DENY" },
-        // Genie uses none of these browser features; deny them so no embedded third party can ask.
-        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
-      ],
-    }];
-  },
   async rewrites() {
     if (!BACKEND_URL) return [];
     return [{ source: "/api/:path*", destination: `${BACKEND_URL.replace(/\/$/, "")}/api/:path*` }];

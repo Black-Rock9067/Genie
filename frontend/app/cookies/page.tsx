@@ -1,6 +1,6 @@
 import { LegalPage } from "@/components/legal-page";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
-import { SITE_NAME, PAYMENTS_ENABLED } from "@/lib/site";
+import { SITE_NAME, PAYMENTS_ENABLED, STRIPE_ENABLED } from "@/lib/site";
 
 export const metadata = { title: "Cookie Policy", description: "The cookies and browser storage Genie uses, and how to control them." };
 
@@ -20,7 +20,7 @@ export default function Page() {
           <tr><td><code>genie.consent</code> (browser storage)</td><td>Essential</td><td>Remembers your answer on this page so we do not ask again. Contains your choices and the date.</td><td>Until you clear your browser data</td></tr>
           <tr><td><code>genie.sidebar</code> (browser storage)</td><td>Preferences — needs consent</td><td>Remembers whether you collapsed the sidebar.</td><td>Until you clear your browser data</td></tr>
           <tr><td>YouTube player (<code>youtube-nocookie.com</code>)</td><td>Third-party media — needs consent</td><td>Plays the video inside Genie. YouTube receives your IP address and may set its own cookies. If you say no, use the &ldquo;Watch on YouTube&rdquo; link.</td><td>Set by YouTube; see Google&apos;s policy</td></tr>
-          {PAYMENTS_ENABLED && <tr><td>Razorpay / Stripe checkout</td><td>Essential for payment</td><td>When you press the upgrade button, the payment provider loads its payment page, which may set cookies for fraud prevention. Nothing loads until you press the button.</td><td>Set by the provider</td></tr>}
+          {PAYMENTS_ENABLED && <tr><td>{STRIPE_ENABLED ? "Razorpay / Stripe checkout" : "Razorpay checkout"}</td><td>Essential for payment</td><td>When you press the upgrade button, the payment provider loads its payment page, which may set cookies for fraud prevention. Nothing loads until you press the button.</td><td>Set by the provider</td></tr>}
         </tbody>
       </table>
 
