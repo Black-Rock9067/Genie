@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LoginForm } from "@/components/login-form";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           {error && <p role="alert" className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">Sign-in failed. Please try again.</p>}
           <LoginForm next={safeNext} />
+          <p className="text-xs text-muted-foreground">By continuing you agree to the <Link className="underline" href="/terms">Terms</Link> and <Link className="underline" href="/privacy">Privacy Policy</Link>. We use one essential cookie to keep you signed in (<Link className="underline" href="/cookies">Cookie Policy</Link>).</p>
         </CardContent>
       </Card>
     </main>
