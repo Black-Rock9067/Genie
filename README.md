@@ -57,6 +57,7 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 7. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
 
 ## Speed
+- **Region:** both projects run their functions in Seoul (`icn1` in each `vercel.json`), next to the Supabase database. If you move the database, change these too.
 - **Redis (optional):** create an Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on the backend. The API then caches video details, transcripts and generated outputs. Without them, or if Redis is down, it reads the database.
 - **Compression:** Vercel already sends Brotli for the site. If you host the API elsewhere, enable compression at your proxy.
 
