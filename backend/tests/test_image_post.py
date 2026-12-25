@@ -78,3 +78,23 @@ def test_generate_image_post_stores_picture_and_returns_json(monkeypatch):
     assert out["caption"] == "cap #x"
     assert out["image_url"].endswith(".png") and "abcdefghijk/" in out["image_url"]
     assert uploaded["data"] == b"img" and uploaded["opts"] == {"content-type": "image/png"}
+
+
+def test_to_webp_shrinks_a_png():
+    import io
+    import os
+
+    from PIL import Image
+
+    from app.services.images import to_webp
+
+    buf = io.BytesIO()
+    Image.frombytes("RGB", (64, 64), os.urandom(64 * 64 * 3)).resize((256, 256)).save(buf, "PNG")
+    data, mime = to_webp(buf.getvalue(), "image/png")
+    assert mime == "image/webp" and data[8:12] == b"WEBP" and len(data) < len(buf.getvalue())
+
+
+def test_to_webp_keeps_what_it_cannot_read():
+    from app.services.images import to_webp
+
+    assert to_webp(b"not an image", "image/png") == (b"not an image", "image/png")
