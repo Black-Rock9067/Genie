@@ -19,8 +19,18 @@ const HINTS: Record<OutputType, string> = {
   image: "youtube-bot is painting an image post — this can take up to a minute…",
 };
 
+async function toPng(image: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(image);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not convert the image."))), "image/png"));
+}
+
 async function downloadImage(url: string) {
-  const blob = await (await fetch(url)).blob();
+  const stored = await (await fetch(url)).blob();
+  const blob = stored.type === "image/png" ? stored : await toPng(stored); // posting sites may reject WebP
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;
@@ -181,7 +191,7 @@ export function OutputPanel({
           <h1 className="mb-4 hidden text-xl font-bold print:block">{title} — {label}</h1>
           {imagePost && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={imagePost.image_url} alt={`Generated image for ${title}`} className="mb-5 aspect-square w-full max-w-md rounded-xl border object-cover" />
+            <img src={imagePost.image_url} loading="lazy" decoding="async" alt={`Generated image for ${title}`} className="mb-5 aspect-square w-full max-w-md rounded-xl border object-cover" />
           )}
           <FormattedText text={text ?? ""} />
         </article>

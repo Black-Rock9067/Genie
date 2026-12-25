@@ -41,7 +41,7 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 3. Check `https://<your-domain>/api/health` returns `{"ok":true}`.
 
 ## Launch checklist (step 2 + 7 + 8)
-1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0007`). `0004_payments.sql` and `0005_blog_output.sql` (Blog output type) and `0006_image_output.sql` (Image post type + public `post-images` storage bucket) must run before the backend that uses them is deployed.
+1. **Supabase**: create a project → SQL editor → run the files in `backend/supabase/migrations/` in order (`0001` … `0008`). `0008_library_page.sql` must run before the frontend that uses it is deployed, or the dashboard and library show an error. `0004_payments.sql` and `0005_blog_output.sql` (Blog output type) and `0006_image_output.sql` (Image post type + public `post-images` storage bucket) must run before the backend that uses them is deployed.
    - Auth → Providers: enable **Google** (Google Cloud OAuth client; redirect URI = the Supabase callback URL shown there). Email magic link is on by default.
    - Auth → URL configuration: Site URL = your domain; add `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
    - Backend env: URL + service-role key. Frontend env: URL + anon key.
@@ -55,6 +55,10 @@ The browser sends the Supabase access token as `Authorization: Bearer …` (`fro
 5. **Vercel**: see "Deploy" above; use the Pro plan once payments are live and connect your domain.
 6. **Turn paid plans on** only when you're ready to charge: set `PAYMENTS_ENABLED=true` on the backend **and** `NEXT_PUBLIC_PAYMENTS_ENABLED=true` on the frontend, then redeploy both. With either off, nobody can start a checkout; existing subscribers can still cancel.
 7. Test on a phone: sign in → process 2 videos → get blocked on the third → pay (test card) → 40 credits → cancel.
+
+## Speed
+- **Redis (optional):** create an Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on the backend. The API then caches video details, transcripts and generated outputs. Without them, or if Redis is down, it reads the database.
+- **Compression:** Vercel already sends Brotli for the site. If you host the API elsewhere, enable compression at your proxy.
 
 ## Global billing (Stripe, outside India)
 India pays ₹299 through Razorpay; everyone else pays **US$5/month through Stripe**, chosen by the visitor's country (Vercel's `x-vercel-ip-country`). Until you switch Stripe on, everyone keeps the ₹ flow.

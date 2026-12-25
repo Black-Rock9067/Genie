@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clapperboard, FileText, MessageSquare, PenLine, Play, Sparkles, Zap } from "lucide-react";
-import { firstName, getAccount, getLibrary, getUser } from "@/lib/app-data";
+import { firstName, getAccount, getLibraryPage, getUser } from "@/lib/app-data";
 import { formatDate } from "@/lib/plan";
 import { clock, timeAgo } from "@/lib/format";
 import { CREDIT_MINUTES, FREE_CREDITS, FREE_MAX_MINUTES, MAX_VIDEO_MINUTES, PRO_MONTHLY_CREDITS } from "@/lib/limits";
@@ -28,12 +28,11 @@ function greeting() {
 
 export default async function Dashboard() {
   const user = await getUser();
-  const [{ plan, credits, cancelScheduled, periodEnd }, library] = await Promise.all([getAccount(), getLibrary()]);
+  const [{ plan, credits, cancelScheduled, periodEnd }, { items: recent, total: videoCount }] = await Promise.all([getAccount(), getLibraryPage({}, 4)]);
   const until = formatDate(periodEnd);
   const total = plan === "pro" ? PRO_MONTHLY_CREDITS : FREE_CREDITS;
   const pct = Math.max(0, Math.min(100, Math.round((credits / total) * 100)));
-  const recent = library.slice(0, 4);
-  const first = library.length === 0;
+  const first = videoCount === 0;
 
   const hint =
     plan === "pro"
@@ -73,7 +72,7 @@ export default async function Dashboard() {
       <section aria-label="Usage" className="grid gap-4 sm:grid-cols-3">
         <Card className="flex items-center gap-4 p-5">
           <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary"><Clapperboard className="size-5" aria-hidden /></span>
-          <div><p className="text-2xl font-bold leading-none tabular-nums">{library.length}</p><p className="mt-1 text-sm text-muted-foreground">Videos analysed</p></div>
+          <div><p className="text-2xl font-bold leading-none tabular-nums">{videoCount}</p><p className="mt-1 text-sm text-muted-foreground">Videos analysed</p></div>
         </Card>
         <Card className="flex items-center gap-4 p-5 sm:col-span-2">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Zap className="size-5" aria-hidden /></span>
