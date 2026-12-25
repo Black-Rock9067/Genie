@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ==========================================================================
-   Genie design tokens. Everything in the UI reads from these variables, so a
+   youtube-bot design tokens. Everything in the UI reads from these variables, so a
    rebrand or a dark mode is a change in this block only.
    ========================================================================== */
 :root {

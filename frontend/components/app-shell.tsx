@@ -144,7 +144,7 @@ function Breadcrumbs() {
   const crumbs = useMemo(() => {
     if (pathname.startsWith("/video/")) return [{ label: "Videos", href: "/library" }, { label: "Video analysis" }];
     const names: Record<string, string> = { "/dashboard": "Overview", "/new": "New video", "/library": "Library", "/exports": "Exports", "/settings": "Settings" };
-    return [{ label: names[pathname] ?? "Genie" }];
+    return [{ label: names[pathname] ?? "youtube-bot" }];
   }, [pathname]);
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
@@ -275,11 +275,11 @@ function Shell(props: ShellProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem("genie.sidebar") === "collapsed"); } catch { /* storage blocked */ }
+    try { setCollapsed(localStorage.getItem("youtube-bot.sidebar") === "collapsed"); } catch { /* storage blocked */ }
   }, []);
   const toggle = () => {
     setCollapsed((c) => {
-      try { localStorage.setItem("genie.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ }
+      try { localStorage.setItem("youtube-bot.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ }
       return !c;
     });
   };
@@ -348,7 +348,7 @@ function Shell(props: ShellProps) {
             >
               {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
             </button>
-            <Link href="/dashboard" className="flex items-center gap-1.5 font-bold lg:hidden" aria-label="Genie home"><LogoMark className="size-6 text-primary" /></Link>
+            <Link href="/dashboard" className="flex items-center gap-1.5 font-bold lg:hidden" aria-label="youtube-bot home"><LogoMark className="size-6 text-primary" /></Link>
             <Breadcrumbs />
 
             <button

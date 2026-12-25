@@ -10,7 +10,7 @@ export default async function ExportsPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-3xl font-bold tracking-tight">Exports</h1>
-        <p className="mt-1 text-muted-foreground">Download everything Genie wrote for a video as one Markdown file. For a single document as PDF, use Export inside the video.</p>
+        <p className="mt-1 text-muted-foreground">Download everything youtube-bot wrote for a video as one Markdown file. For a single document as PDF, use Export inside the video.</p>
       </header>
       <ExportList items={items} />
     </div>

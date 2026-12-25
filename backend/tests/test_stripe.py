@@ -28,7 +28,7 @@ def sign(raw: bytes, ts: int | None = None, secret: str = HOOK) -> str:
 def setup(monkeypatch):
     app.dependency_overrides[require_user] = lambda: User(id="u1", email="a@b.c")
     for k, v in {"STRIPE_SECRET_KEY": SECRET, "STRIPE_PRICE_ID": PRICE, "STRIPE_WEBHOOK_SECRET": HOOK,
-                 "SITE_URL": "https://genie.example", "PAYMENTS_ENABLED": "true"}.items():
+                 "SITE_URL": "https://youtube-bot.example", "PAYMENTS_ENABLED": "true"}.items():
         monkeypatch.setenv(k, v)
     st._price_checked.clear()
     yield

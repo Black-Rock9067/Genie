@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 type Block = { kind: "h"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] };
 
-/** Genie's outputs are plain text ("-" bullets, CAPS headings). This renders them with real structure. */
+/** youtube-bot's outputs are plain text ("-" bullets, CAPS headings). This renders them with real structure. */
 export function parseBlocks(text: string): Block[] {
   const blocks: Block[] = [];
   for (const raw of text.replace(/\r/g, "").split("\n")) {

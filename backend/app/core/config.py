@@ -32,7 +32,7 @@ def env(name: str, default: str | None = None) -> str | None:
 def payments_enabled() -> bool:
     """Launch switch for paid plans. Must match the frontend's NEXT_PUBLIC_PAYMENTS_ENABLED.
 
-    Off by default, so the API never starts a checkout while the site still says Genie is free,
+    Off by default, so the API never starts a checkout while the site still says youtube-bot is free,
     even if Razorpay keys are present.
     """
     return (env("PAYMENTS_ENABLED") or "").strip().lower() == "true"

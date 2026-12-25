@@ -28,7 +28,7 @@ const USE_CASES = [
 ];
 
 const FAQ = [
-  ["How does Genie work?", "Paste a YouTube link. Genie fetches the video's transcript, then uses AI to write a summary, study notes, a LinkedIn post and a blog post, and lets you chat with the video."],
+  ["How does youtube-bot work?", "Paste a YouTube link. youtube-bot fetches the video's transcript, then uses AI to write a summary, study notes, a LinkedIn post and a blog post, and lets you chat with the video."],
   ["Is the AI answer really based on the video?", "Outputs and chat answers are generated from the video's transcript, not from the open web. AI can still make mistakes, so review anything important before you publish it."],
   ["What types of videos work best?", `Public YouTube videos that have captions (including auto-generated ones). Up to ${PAYMENTS_ENABLED ? `${FREE_MAX_MINUTES} minutes on Free and ${MAX_VIDEO_MINUTES} minutes on Pro` : `${FREE_MAX_MINUTES} minutes`}.`],
   ["What do I get for free?", `${FREE_CREDITS} videos, once, when you sign up. Re-opening a video you already processed never costs anything.`],
@@ -72,7 +72,7 @@ export default async function Home() {
 
         {/* How it works */}
         <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
-          <SectionHead eyebrow="Simple and fast" title="How Genie works" text="Turn a YouTube video into useful, actionable content in three easy steps." />
+          <SectionHead eyebrow="Simple and fast" title="How youtube-bot works" text="Turn a YouTube video into useful, actionable content in three easy steps." />
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title} className="relative flex gap-4 rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
@@ -94,7 +94,7 @@ export default async function Home() {
 
         {/* Use cases */}
         <section id="use-cases" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
-          <SectionHead eyebrow="Use cases" title="Built for different goals" text="Whether you're learning, creating or working, Genie helps you do more with video content." />
+          <SectionHead eyebrow="Use cases" title="Built for different goals" text="Whether you're learning, creating or working, youtube-bot helps you do more with video content." />
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {USE_CASES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="rounded-2xl border bg-card p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
@@ -158,7 +158,7 @@ export default async function Home() {
           <div className="grid items-center gap-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#2a2a8c] via-[#3b2fb8] to-[#5b3fd9] p-8 text-white sm:p-12 md:grid-cols-[1.1fr_1fr]">
             <div>
               <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">Turn video knowledge into real value</h2>
-              <p className="mt-3 max-w-md text-white/80">Try Genie today and get more from the YouTube videos you watch.</p>
+              <p className="mt-3 max-w-md text-white/80">Try youtube-bot today and get more from the YouTube videos you watch.</p>
               {signedIn && <Button asChild size="lg" className="mt-6 bg-white text-primary hover:bg-white/90"><Link href="/dashboard">Open dashboard <ArrowRight /></Link></Button>}
             </div>
             {!signedIn && (

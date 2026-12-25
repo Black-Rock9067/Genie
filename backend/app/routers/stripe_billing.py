@@ -55,7 +55,7 @@ def _period_end(sub: dict) -> str | None:
 @router.post("/checkout")
 def checkout(user: CurrentUser):
     if not payments_enabled():
-        raise ApiError("BAD_REQUEST", "Paid plans aren't open yet. Genie is free while we launch.", 403)
+        raise ApiError("BAD_REQUEST", "Paid plans aren't open yet. youtube-bot is free while we launch.", 403)
     k = stripe_api.keys()
     site = stripe_api.site_url()
     stripe_api.check_price(k)

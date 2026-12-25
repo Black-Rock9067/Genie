@@ -96,7 +96,7 @@ export default async function Dashboard() {
             <div className="flex flex-col gap-6 md:flex-row md:items-center">
               <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary"><Sparkles className="size-7" aria-hidden /></span>
               <div className="flex-1">
-                <h3 className="text-lg font-semibold">Welcome to Genie. Let&apos;s analyse your first video.</h3>
+                <h3 className="text-lg font-semibold">Welcome to youtube-bot. Let&apos;s analyse your first video.</h3>
                 <ol className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                   {[["1", "Paste a link", "Any public YouTube video with captions."], ["2", "Wait a few seconds", "We read the transcript and write your summary."], ["3", "Explore", "Switch between notes, posts, transcript and chat."]].map(([n, t, d]) => (
                     <li key={n} className="flex gap-3">

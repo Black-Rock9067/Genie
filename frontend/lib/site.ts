@@ -1,6 +1,6 @@
-export const SITE_NAME = "Genie";
+export const SITE_NAME = "youtube-bot";
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@example.com";
-export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "Genie";
+export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "youtube-bot";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const PRO_PRICE_INR = 299;
 export const PRO_PRICE_USD = 5; // outside India, billed through Stripe

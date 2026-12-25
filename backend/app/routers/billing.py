@@ -54,7 +54,7 @@ def _notes(sub: dict) -> dict:
 @router.post("/subscribe")
 def subscribe(user: CurrentUser):
     if not payments_enabled():
-        raise ApiError("BAD_REQUEST", "Paid plans aren't open yet. Genie is free while we launch.", 403)
+        raise ApiError("BAD_REQUEST", "Paid plans aren't open yet. youtube-bot is free while we launch.", 403)
     k = rzp.keys()
     rzp.check_plan(k)
 

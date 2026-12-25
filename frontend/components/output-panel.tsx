@@ -12,11 +12,11 @@ import { FormattedText } from "@/components/formatted-text";
 import { download, OUTPUT_LABELS, parseImagePost, slug, type OutputType } from "@/lib/export";
 
 const HINTS: Record<OutputType, string> = {
-  summary: "Your genie is writing the summary…",
-  notes: "Your genie is organising study notes…",
-  post: "Your genie is drafting a LinkedIn post…",
-  blog: "Your genie is drafting a blog post…",
-  image: "Your genie is painting an image post — this can take up to a minute…",
+  summary: "youtube-bot is writing the summary…",
+  notes: "youtube-bot is organising study notes…",
+  post: "youtube-bot is drafting a LinkedIn post…",
+  blog: "youtube-bot is drafting a blog post…",
+  image: "youtube-bot is painting an image post — this can take up to a minute…",
 };
 
 async function downloadImage(url: string) {
@@ -24,7 +24,7 @@ async function downloadImage(url: string) {
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;
-  a.download = "genie-image-post.png";
+  a.download = "youtube-bot-image-post.png";
   document.body.appendChild(a);
   a.click();
   a.remove();

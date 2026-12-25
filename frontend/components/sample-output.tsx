@@ -71,7 +71,7 @@ const SAMPLES = [
   },
 ] as const;
 
-/** Interactive example on the landing page: switch between the output types Genie creates (sample content). */
+/** Interactive example on the landing page: switch between the output types youtube-bot creates (sample content). */
 export function SampleOutput() {
   const [active, setActive] = useState<(typeof SAMPLES)[number]["id"]>("summary");
   const current = SAMPLES.find((s) => s.id === active)!;
