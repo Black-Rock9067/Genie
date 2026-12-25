@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/modal";
 import { ToastProvider } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
 import { PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
+import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
 
 export type ShellNotification = { id: string; title: string; body: string; href?: string; tone: "info" | "warning" };
@@ -144,7 +145,7 @@ function Breadcrumbs() {
   const crumbs = useMemo(() => {
     if (pathname.startsWith("/video/")) return [{ label: "Videos", href: "/library" }, { label: "Video analysis" }];
     const names: Record<string, string> = { "/dashboard": "Overview", "/new": "New video", "/library": "Library", "/exports": "Exports", "/settings": "Settings" };
-    return [{ label: names[pathname] ?? "Genie" }];
+    return [{ label: names[pathname] ?? "youtube-bot" }];
   }, [pathname]);
   return (
     <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
@@ -169,6 +170,29 @@ function CommandPalette({ open, onClose, library }: { open: boolean; onClose: ()
   const router = useRouter();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const term = useDebounced(q.trim());
+  const [found, setFound] = useState<{ term: string; videos: ShellProps["library"] }>({ term: "", videos: [] });
+  const searching = q.trim() !== "" && found.term !== q.trim();
+
+  // Titles are searched in the database (row-level security: only this user's videos).
+  useEffect(() => {
+    if (!open || !term) return;
+    let stale = false;
+    createClient()
+      .from("usage")
+      .select("videos!inner(video_id,title)")
+      .ilike("videos.title", `%${term.replace(/[\\%_]/g, "\\$&")}%`)
+      .order("created_at", { ascending: false })
+      .limit(8)
+      .then(({ data }) => {
+        if (stale) return;
+        const rows = (data ?? []) as unknown as { videos: { video_id: string; title: string } }[];
+        setFound({ term, videos: rows.map((r) => ({ videoId: r.videos.video_id, title: r.videos.title })) });
+        setActive(0);
+      });
+    return () => { stale = true; };
+  }, [open, term]);
+
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const pages = [
@@ -177,15 +201,17 @@ function CommandPalette({ open, onClose, library }: { open: boolean; onClose: ()
       { key: "p-exp", label: "Exports", hint: "Page", href: "/exports", icon: Download },
       { key: "p-set", label: "Settings", hint: "Page", href: "/settings", icon: Settings },
     ].filter((p) => !needle || p.label.toLowerCase().includes(needle));
-    const videos = library
+    // While the next search is on its way, keep the last matches that still fit what's typed.
+    const videos = (needle ? [...found.videos, ...(searching ? library : [])] : library)
+      .filter((v, i, all) => all.findIndex((o) => o.videoId === v.videoId) === i)
       .filter((v) => !needle || v.title.toLowerCase().includes(needle))
       .slice(0, 8)
       .map((v) => ({ key: v.videoId, label: v.title, hint: "Video", href: `/video/${v.videoId}`, icon: Film }));
     return [...videos, ...pages];
-  }, [q, library]);
+  }, [q, library, found, searching]);
 
   useEffect(() => {
-    if (open) { setQ(""); setActive(0); }
+    if (open) { setQ(""); setActive(0); setFound({ term: "", videos: [] }); }
   }, [open]);
 
   const go = useCallback((href: string) => { onClose(); router.push(href); }, [onClose, router]);
@@ -216,7 +242,7 @@ function CommandPalette({ open, onClose, library }: { open: boolean; onClose: ()
         <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">Esc</kbd>
       </div>
       <ul id="cmd-results" role="listbox" className="scroll-thin max-h-[50vh] overflow-y-auto p-2">
-        {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">No matches for “{q}”.</li>}
+        {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted-foreground">{searching ? "Searching…" : `No matches for “${q}”.`}</li>}
         {results.map((r, i) => (
           <li key={r.key} id={`cmd-${r.key}`} role="option" aria-selected={i === active}>
             <button
@@ -275,11 +301,11 @@ function Shell(props: ShellProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem("genie.sidebar") === "collapsed"); } catch { /* storage blocked */ }
+    try { setCollapsed(localStorage.getItem("youtube-bot.sidebar") === "collapsed"); } catch { /* storage blocked */ }
   }, []);
   const toggle = () => {
     setCollapsed((c) => {
-      try { localStorage.setItem("genie.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ }
+      try { localStorage.setItem("youtube-bot.sidebar", c ? "open" : "collapsed"); } catch { /* storage blocked */ }
       return !c;
     });
   };
@@ -348,7 +374,7 @@ function Shell(props: ShellProps) {
             >
               {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
             </button>
-            <Link href="/dashboard" className="flex items-center gap-1.5 font-bold lg:hidden" aria-label="Genie home"><LogoMark className="size-6 text-primary" /></Link>
+            <Link href="/dashboard" className="flex items-center gap-1.5 font-bold lg:hidden" aria-label="youtube-bot home"><LogoMark className="size-6 text-primary" /></Link>
             <Breadcrumbs />
 
             <button

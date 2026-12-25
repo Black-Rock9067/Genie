@@ -5,7 +5,7 @@ import { Linkedin } from "@/components/icons";
 export function HeroPreview() {
   const tabs = [[FileText, "Summary", true], [BookOpen, "Study notes"], [Linkedin, "LinkedIn"], [PenLine, "Blog"], [ScrollText, "Transcript"], [MessageSquare, "AI chat"]] as const;
   return (
-    <div className="relative" role="img" aria-label="Preview of the Genie video workspace with a summary and key takeaways">
+    <div className="relative" role="img" aria-label="Preview of the youtube-bot video workspace with a summary and key takeaways">
       <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/15 via-transparent to-fuchsia-400/10 blur-2xl" aria-hidden />
       <div className="overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-pop)]">
         <div className="flex items-center gap-1.5 border-b bg-muted/50 px-4 py-2.5" aria-hidden>

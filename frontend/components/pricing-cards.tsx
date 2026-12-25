@@ -27,7 +27,7 @@ function Plan({ name, tagline, price, per, features, cta, highlight }: { name: s
 export function PricingCards({ freeCta, proCta, proPrice, symbol }: { freeCta: ReactNode; proCta: ReactNode; proPrice: string; symbol: string }) {
   return (
     <div className={PAYMENTS_ENABLED ? "grid gap-5 md:grid-cols-2" : "mx-auto grid max-w-sm gap-4"}>
-      <Plan name="Free" tagline="Try Genie with the essentials." price={`${symbol}0`} per="/month" features={FREE} cta={freeCta} />
+      <Plan name="Free" tagline="Try youtube-bot with the essentials." price={`${symbol}0`} per="/month" features={FREE} cta={freeCta} />
       {PAYMENTS_ENABLED && <Plan name="Pro" tagline="For serious learners, creators and professionals." price={proPrice} per="/month" features={PRO} cta={proCta} highlight />}
     </div>
   );

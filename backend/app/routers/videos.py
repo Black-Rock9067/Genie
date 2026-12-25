@@ -11,6 +11,8 @@ from app.core.db import admin, get_profile, maybe_one, require_processed
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
 from app.schemas import GenerateBody, ProcessBody, SaveOutputBody
+from app.services.cache import OUTPUT_TTL, VIDEO_TTL, cached, forget, output_key
+from app.services.images import to_webp
 from app.services.llm import generate_output, make_image_brief, render_image
 from app.services.transcript import fetch_transcript
 from app.services.youtube import parse_video_id
@@ -30,8 +32,12 @@ def process(body: ProcessBody, user: CurrentUser):
     db = admin()
 
     # 1. Cache lookup (no paid call yet).
-    video = maybe_one(
-        db.table("videos").select("video_id,title,duration_seconds,language").eq("video_id", video_id)
+    video = cached(
+        f"videoinfo:{video_id}",
+        VIDEO_TTL,
+        lambda: maybe_one(
+            db.table("videos").select("video_id,title,duration_seconds,language").eq("video_id", video_id)
+        ),
     )
     if video and video["duration_seconds"] > MAX_VIDEO_SECONDS:
         raise ApiError("TOO_LONG", TOO_LONG, 422)
@@ -94,11 +100,20 @@ def generate(body: GenerateBody, user: CurrentUser):
     require_processed(user.id, body.videoId)
     db = admin()
 
-    cached = maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", body.type))
-    if cached and not body.regenerate:
-        return {"type": body.type, "content": cached["content"], "cached": True}
+    if not body.regenerate:
+        saved = cached(
+            output_key(body.videoId, body.type),
+            OUTPUT_TTL,
+            lambda: maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", body.type)),
+        )
+        if saved:
+            return {"type": body.type, "content": saved["content"], "cached": True}
 
-    video = maybe_one(db.table("videos").select("title,transcript").eq("video_id", body.videoId))
+    video = cached(
+        f"video:{body.videoId}",
+        VIDEO_TTL,
+        lambda: maybe_one(db.table("videos").select("title,transcript").eq("video_id", body.videoId)),
+    )
     if not video:
         raise ApiError("NOT_FOUND", "Video not found.", 404)
 
@@ -111,6 +126,7 @@ def generate(body: GenerateBody, user: CurrentUser):
         on_conflict="video_id,type",
         ignore_duplicates=not body.regenerate,
     ).execute()
+    forget(output_key(body.videoId, body.type))
     return {"type": body.type, "content": content, "cached": False}
 
 
@@ -120,7 +136,7 @@ IMAGE_BUCKET = "post-images"
 def _generate_image_post(video_id: str, title: str, transcript: str) -> str:
     """Writes a caption, draws the picture, stores it, and returns the output as JSON text."""
     caption, prompt = make_image_brief(title, transcript)
-    data, mime = render_image(prompt)
+    data, mime = to_webp(*render_image(prompt))
     ext = "jpg" if "jpeg" in mime else "webp" if "webp" in mime else "png"
     path = f"{video_id}/{uuid.uuid4().hex}.{ext}"
     bucket = admin().storage.from_(IMAGE_BUCKET)
@@ -154,4 +170,5 @@ def save_output(body: SaveOutputBody, user: CurrentUser):
         {"video_id": body.videoId, "type": body.type, "content": content},
         on_conflict="video_id,type",
     ).execute()
+    forget(output_key(body.videoId, body.type))
     return {"type": body.type, "content": content}

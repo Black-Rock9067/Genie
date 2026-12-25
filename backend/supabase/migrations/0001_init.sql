@@ -1,4 +1,4 @@
--- Genie v1 schema. RLS is enabled on every table.
+-- youtube-bot v1 schema. RLS is enabled on every table.
 -- Writes to videos/outputs/usage/chats and plan changes happen server-side with the service role.
 
 create table public.profiles (

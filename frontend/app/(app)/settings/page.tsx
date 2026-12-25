@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
-import { firstName, getAccount, getLibrary, getUser } from "@/lib/app-data";
+import { firstName, getAccount, getVideoCount, getUser } from "@/lib/app-data";
 import { formatDate } from "@/lib/plan";
 import { CREDIT_MINUTES, FREE_CREDITS, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 import { PAYMENTS_ENABLED, SUPPORT_EMAIL } from "@/lib/site";
@@ -23,7 +23,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export default async function SettingsPage() {
   const user = await getUser();
-  const [{ plan, credits, cancelScheduled, periodEnd }, library] = await Promise.all([getAccount(), getLibrary()]);
+  const [{ plan, credits, cancelScheduled, periodEnd }, videoCount] = await Promise.all([getAccount(), getVideoCount()]);
   const until = formatDate(periodEnd);
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -37,7 +37,7 @@ export default async function SettingsPage() {
         <dl className="divide-y">
           <Row label="Name">{firstName(user)}</Row>
           <Row label="Email">{user.email}</Row>
-          <Row label="Videos analysed">{library.length}</Row>
+          <Row label="Videos analysed">{videoCount}</Row>
         </dl>
       </Card>
 

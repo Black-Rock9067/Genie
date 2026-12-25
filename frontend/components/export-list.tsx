@@ -18,7 +18,7 @@ export function ExportList({ items }: { items: LibraryItem[] }) {
     setBusy(v.videoId);
     try {
       const md = await buildVideoMarkdown(v.videoId, v.title);
-      if (!md) toast.error("Nothing to export yet. Open this video first so Genie can write its summary.");
+      if (!md) toast.error("Nothing to export yet. Open this video first so youtube-bot can write its summary.");
       else { download(`${slug(v.title)}.md`, md); toast.success("Markdown file downloaded."); }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed. Please try again.");

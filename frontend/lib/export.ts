@@ -27,7 +27,7 @@ export function download(filename: string, text: string, mime = "text/markdown")
 }
 
 export function slug(title: string) {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "genie-export";
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "youtube-bot-export";
 }
 
 /** Reads every saved output for a video (row-level security: only the user's own) and builds one Markdown document. */

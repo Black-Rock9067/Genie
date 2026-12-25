@@ -15,7 +15,7 @@ export default async function NewVideo({ searchParams }: { searchParams: Promise
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
         <h1 className="text-3xl font-bold tracking-tight">New video</h1>
-        <p className="mt-1 text-muted-foreground">Paste a YouTube link. Genie reads the transcript and prepares your summary, notes, posts and chat.</p>
+        <p className="mt-1 text-muted-foreground">Paste a YouTube link. youtube-bot reads the transcript and prepares your summary, notes, posts and chat.</p>
       </header>
       <Card className="p-5 sm:p-6"><ProcessForm autoFocus initialUrl={url?.slice(0, 500)} /></Card>
       <Card className="p-5 sm:p-6">

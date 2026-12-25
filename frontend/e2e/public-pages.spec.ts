@@ -63,7 +63,7 @@ test.describe("redesigned landing page", () => {
 
   test("FAQ items expand", async ({ page }) => {
     await page.goto("/");
-    await page.getByText("How does Genie work?").click();
+    await page.getByText("How does youtube-bot work?").click();
     await expect(page.getByText("fetches the video's transcript")).toBeVisible();
   });
 

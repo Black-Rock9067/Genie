@@ -3,7 +3,7 @@ import { Copy, ExternalLink, MoreHorizontal, Play } from "lucide-react";
 import { Menu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 
-/** The "…" menu on a video: open it, watch the original, or copy its Genie link. */
+/** The "…" menu on a video: open it, watch the original, or copy its youtube-bot link. */
 export function VideoRowMenu({ videoId, title }: { videoId: string; title: string }) {
   const toast = useToast();
   return (

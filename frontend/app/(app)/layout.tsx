@@ -1,5 +1,5 @@
 import { AppShell, type ShellNotification } from "@/components/app-shell";
-import { getAccount, getLibrary, getUser, firstName } from "@/lib/app-data";
+import { getAccount, getRecentVideos, getUser, firstName } from "@/lib/app-data";
 import { formatDate } from "@/lib/plan";
 import { FREE_CREDITS, PRO_MONTHLY_CREDITS } from "@/lib/limits";
 import { PAYMENTS_ENABLED } from "@/lib/site";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
-  const [account, library] = await Promise.all([getAccount(), getLibrary()]);
+  const [account, library] = await Promise.all([getAccount(), getRecentVideos()]);
   const { plan, credits, cancelScheduled, periodEnd } = account;
   const until = formatDate(periodEnd);
 
@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       credits={credits}
       creditTotal={plan === "pro" ? PRO_MONTHLY_CREDITS : FREE_CREDITS}
       renewal={until ? (cancelScheduled ? `Pro ends ${until}` : `Resets ${until}`) : plan === "pro" ? "Pro plan" : "Free plan"}
-      library={library.map((v) => ({ videoId: v.videoId, title: v.title }))}
+      library={library}
       notifications={notifications}
     >
       {children}

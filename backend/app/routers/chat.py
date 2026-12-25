@@ -7,6 +7,7 @@ from app.core.db import admin, maybe_one, require_processed, start_of_today_ist
 from app.core.errors import ApiError
 from app.core.security import CurrentUser
 from app.schemas import ChatBody
+from app.services.cache import OUTPUT_TTL, VIDEO_TTL, cached, forget, output_key
 from app.services.llm import SINGLE_PASS_CHARS, complete, generate_output
 
 router = APIRouter()
@@ -34,14 +35,22 @@ def chat(body: ChatBody, user: CurrentUser):
     if sent_today >= DAILY_CHAT_CAP:
         raise ApiError("LIMIT_REACHED", "You've reached today's chat limit. Please come back tomorrow.", 429)
 
-    video = maybe_one(db.table("videos").select("title,transcript").eq("video_id", body.videoId))
+    video = cached(
+        f"video:{body.videoId}",
+        VIDEO_TTL,
+        lambda: maybe_one(db.table("videos").select("title,transcript").eq("video_id", body.videoId)),
+    )
     if not video:
         raise ApiError("NOT_FOUND", "Video not found.", 404)
 
     # Full transcript when it fits. For very long videos use the cached detailed notes (built from every chunk).
     context = video["transcript"]
     if len(context) > SINGLE_PASS_CHARS:
-        notes = maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", "notes"))
+        notes = cached(
+            output_key(body.videoId, "notes"),
+            OUTPUT_TTL,
+            lambda: maybe_one(db.table("outputs").select("content").eq("video_id", body.videoId).eq("type", "notes")),
+        )
         context = notes["content"] if notes else None
         if not context:
             context = generate_output("notes", video["title"], video["transcript"])
@@ -50,6 +59,7 @@ def chat(body: ChatBody, user: CurrentUser):
                 on_conflict="video_id,type",
                 ignore_duplicates=True,
             ).execute()
+            forget(output_key(body.videoId, "notes"))
 
     history = (
         db.table("chats")
